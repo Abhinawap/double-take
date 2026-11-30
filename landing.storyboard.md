@@ -56,4 +56,5 @@ On 12 false-premise course questions the check warned on 9, with no false alarms
 - Product type: AI study tool / research prototype [Filled: README.md:3]
 - Audience: students and markers first, recruiters second [Filled: user]
 - Tone words (3): calm, honest, precise [Filled: user]
-- Visual reference: Dieter Rams / Braun graphics; no purple or magenta [Filled: user]
+- Visual reference: Dieter Rams / Braun graphics via Systems Studio's Das Programm (dasprogramm.co.uk; the-brandidentity.com write-up): off-white, near-black, one grey, hairline rows, square corners, sparing orange; no purple or magenta [Filled: user, 2026-11-30]
+- Layout: chat thread (prototype variant B) [Filled: user, 2026-11-30]

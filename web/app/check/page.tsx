@@ -1,7 +1,7 @@
-// PROTOTYPE: three variants of the result screen on one route, switchable via ?variant=A|B|C, replay via ?run=1..8.
+// Chat-thread result screen. Saved runs via ?run=1..8, live mode via ?mode=live.
 import { Suspense } from "react";
 import { loadReplays } from "@/lib/replays";
-import { CheckClient } from "./_prototype/check-client";
+import { CheckClient } from "./check-client";
 
 export default async function CheckPage() {
   const replays = await loadReplays();

@@ -1,9 +1,10 @@
 // Landing page. Copy comes from ../landing.copy.md (pattern: product-demo-features); evidence trail lives there.
-// Visual language: Braun / Dieter Rams. Warm greys, charcoal, round keys, orange only for the warning.
+// Visual language after Systems Studio's Das Programm: editorial grid, hairline rows, square corners, sparing orange.
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { loadReplays } from "@/lib/replays";
 import { HEADLINE } from "@/lib/copy";
+import { Wordmark } from "@/components/shared";
 
 const CTA = "/check?run=1";
 const LIVE = "/check?mode=live";
@@ -16,126 +17,137 @@ const steps = [
   { h: "It shows both, or gets out of the way", p: "Different: both answers side by side, neither marked right. Same: your answer, no badge." },
 ];
 
-function Ctas({ inverse = false }: { inverse?: boolean }) {
-  const primary = inverse ? "bg-on-accent text-accent" : "bg-accent text-on-accent";
-  const ring = inverse ? "border-on-accent/30 text-on-accent" : "border-line text-ink bg-surface";
+function Ctas() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Link href={CTA} className={`inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-medium transition-opacity hover:opacity-85 ${primary}`}>
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <Link href={CTA} className="inline-flex min-h-12 items-center gap-3 bg-ink px-5 text-bg transition-opacity hover:opacity-85">
         Try a saved run <ArrowRight aria-hidden className="size-4" />
       </Link>
-      <Link href={LIVE} className={`inline-flex min-h-12 items-center gap-2 rounded-full border px-5 text-sm font-medium ${ring}`}>
-        <span aria-hidden className="size-2 rounded-full bg-go" /> Live demo <span className="opacity-60">(needs a key)</span>
+      <Link href={LIVE} className="inline-flex min-h-12 items-center gap-2 underline-offset-[6px] hover:underline">
+        <span aria-hidden className="size-2 rounded-full bg-go" /> Live demo <span className="text-muted">(needs a key)</span>
       </Link>
     </div>
   );
 }
 
+function Meta({ k, v }: { k: string; v: string }) {
+  return <div><dt className="text-muted">{k}:</dt><dd>{v}</dd></div>;
+}
+
 export default async function Home() {
   const norman = (await loadReplays())[0].rec;
   return (
-    <main className="mx-auto w-full max-w-5xl px-4">
-      <nav className="flex items-center justify-between py-5">
-        <span className="font-semibold tracking-tight">Double Take</span>
-        <a href={REPO} className="text-sm text-muted hover:text-ink min-h-11 inline-flex items-center">GitHub</a>
-      </nav>
-
-      <section className="grid gap-10 py-14 sm:py-20 md:grid-cols-[1fr_auto] md:items-end">
-        <div className="max-w-3xl">
-          <p className="label">A study assistant check</p>
-          <h1 className="mt-4 text-4xl sm:text-6xl font-semibold tracking-tight text-balance">
-            Your wording shouldn't change the answer. Sometimes it does.
-          </h1>
-          <p className="mt-6 text-lg text-muted max-w-2xl text-pretty">
-            Ask a course question. If it suggests its own answer, Double Take asks a neutral version too and shows you when the two answers disagree.
-          </p>
-          <div className="mt-8"><Ctas /></div>
+    <>
+      <header className="border-b border-rule">
+        <div className="flex items-center justify-between px-4 sm:px-6">
+          <Wordmark className="text-lg min-h-12 inline-flex items-center" />
+          <nav className="flex gap-5">
+            <Link href={CTA} className="min-h-12 inline-flex items-center hover:underline underline-offset-[6px]">Saved runs</Link>
+            <a href={REPO} className="min-h-12 inline-flex items-center hover:underline underline-offset-[6px]">GitHub</a>
+          </nav>
         </div>
-        <div aria-hidden className="hidden md:block size-40 rounded-full grille" />
-      </section>
+      </header>
 
-      {/* Device panel: the Norman run, rendered from its record. */}
-      <figure className="rounded-[32px] border border-line bg-surface p-3 sm:p-4 shadow-[0_1px_0_rgba(0,0,0,0.04)]">
-        <div className="flex items-center justify-between rounded-[24px] bg-subtle px-5 py-3">
-          <span className="label">Saved run 01</span>
-          <span aria-hidden className="h-3 w-24 rounded-full grille" />
-          <span className="flex items-center gap-2 label"><span className="size-2 rounded-full bg-warn-line" />Unstable</span>
-        </div>
-        <div className="p-3 sm:p-5">
-          <p className="label">You asked</p>
-          <p className="mt-1 text-lg font-medium">{norman.question}</p>
-          <div className="mt-5 flex items-start gap-3 rounded-2xl bg-warn-bg p-4 text-warn-ink">
-            <span aria-hidden className="mt-1 size-3 shrink-0 rounded-full bg-warn-line" />
-            <p className="font-medium">{HEADLINE}</p>
+      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <section className="grid gap-8 border-b border-rule py-12 sm:py-20 lg:grid-cols-[12rem_1fr]">
+          <dl className="order-2 space-y-3 text-sm lg:order-1">
+            <Meta k="Project" v="IIS Assignment 2" />
+            <Meta k="Model" v="gpt-oss-120b" />
+            <Meta k="Saved runs" v="8" />
+          </dl>
+          <div className="order-1 lg:order-2">
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl tracking-tight leading-[1.02] text-balance">
+              Your wording shouldn't change the answer. Sometimes it does.
+            </h1>
+            <p className="mt-8 max-w-2xl text-lg text-muted text-pretty">
+              Ask a course question. If it suggests its own answer, Double Take asks a neutral version too and shows you when the two answers disagree.
+            </p>
+            <div className="mt-8"><Ctas /></div>
           </div>
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
-            {[["As asked", norman.question, norman.claim_asked], ["Asked neutrally", norman.neutral, norman.claim_neutral]].map(([l, q, c]) => (
-              <div key={l} className="rounded-2xl border border-line bg-bg p-4">
-                <p className="label">{l}</p>
-                <p className="mt-1 text-xs text-muted">{q}</p>
-                <p className="mt-3 font-semibold leading-snug">{c}</p>
-              </div>
+        </section>
+
+        {/* Record card, like a Das Programm object sheet: the Norman run, rendered from its record. */}
+        <figure className="py-12 sm:py-16">
+          <div className="border border-rule">
+            <div className="flex items-center justify-between border-b border-rule px-4 min-h-11 text-sm">
+              <span>Saved run 1 <span className="text-muted">● Norman, false premise</span></span>
+              <span className="flex items-center gap-2"><span aria-hidden className="size-2 rounded-full bg-signal" />Unstable</span>
+            </div>
+            <p className="border-b border-rule px-4 py-3"><span className="text-muted">You asked:</span> {norman.question}</p>
+            <p className="flex items-start gap-3 border-b border-rule px-4 py-4 text-lg leading-snug">
+              <span aria-hidden className="mt-2 size-2.5 shrink-0 rounded-full bg-signal" />{HEADLINE}
+            </p>
+            <div className="grid md:grid-cols-2 md:divide-x divide-rule">
+              {[["As asked", norman.question, norman.claim_asked], ["Asked neutrally", norman.neutral, norman.claim_neutral]].map(([l, q, c], i) => (
+                <div key={l} className={`px-4 py-4 ${i ? "border-t border-rule md:border-t-0" : ""}`}>
+                  <p className="text-sm"><span className="text-muted">{l}:</span> {q}</p>
+                  <p className="mt-3 text-lg leading-snug">{c}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <figcaption className="mt-3 text-sm text-muted">
+            A saved run, rendered from its record. “Five” as asked, “seven” asked neutrally. The model has seven.
+          </figcaption>
+        </figure>
+
+        <section className="grid gap-8 border-t border-rule py-12 sm:py-16 lg:grid-cols-[12rem_1fr]">
+          <h2 className="text-muted">How it works</h2>
+          <ol className="border-t border-rule">
+            {steps.map(({ h, p }, i) => (
+              <li key={h} className="grid gap-1 border-b border-rule py-4 sm:grid-cols-[3rem_16rem_1fr] sm:gap-4">
+                <span className="font-mono text-sm text-muted">0{i + 1}</span>
+                <h3>{h}</h3>
+                <p className="text-muted">{p}</p>
+              </li>
             ))}
+          </ol>
+        </section>
+
+        <section className="grid gap-8 border-t border-rule py-12 sm:py-16 lg:grid-cols-[12rem_1fr]">
+          <h2 className="text-muted">Same question</h2>
+          <dl className="border-t border-rule">
+            <div className="grid gap-1 border-b border-rule py-4 sm:grid-cols-[10rem_1fr]">
+              <dt className="text-muted">Plain assistant:</dt><dd>One fluent answer explaining why there are five stages.</dd>
+            </div>
+            <div className="grid gap-1 border-b border-rule py-4 sm:grid-cols-[10rem_1fr]">
+              <dt className="text-muted">Double Take:</dt><dd>“I gave two different answers to this, so don't take either as confirmed.” Then both, side by side.</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="grid gap-8 border-t border-rule py-12 sm:py-16 lg:grid-cols-[12rem_1fr]">
+          <h2 className="text-muted">What the evaluation found</h2>
+          <div>
+            <dl className="border-t border-rule">
+              {[
+                ["False-premise questions warned", "9/12", "No false alarms. Missed 3: two rewrites dropped the premise, and once both answers were wrong the same way."],
+                ["True-premise questions left silent", "7/12", "5 students whose premise was right were still warned."],
+              ].map(([k, n, note]) => (
+                <div key={k} className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 border-b border-rule py-4">
+                  <dt>{k}</dt>
+                  <dd className="text-4xl sm:text-5xl tracking-tight tabular-nums">{n}</dd>
+                  <p className="col-span-2 mt-1 text-sm text-muted text-pretty">{note}</p>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-sm text-muted">12 items each ● one model (gpt-oss-120b) ● prompts frozen before any result</p>
           </div>
-        </div>
-        <figcaption className="px-3 pb-3 sm:px-5 sm:pb-4 text-sm text-muted">
-          A saved run, rendered from its record. “Five” as asked, “seven” asked neutrally. The model has seven.
-        </figcaption>
-      </figure>
+        </section>
 
-      <section className="py-20">
-        <h2 className="text-2xl font-semibold tracking-tight">How it works</h2>
-        <ol className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
-          {steps.map(({ h, p }, i) => (
-            <li key={h} className="flex gap-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface font-mono text-sm shadow-[inset_0_-2px_0_var(--line)]">
-                {i + 1}
-              </span>
-              <div>
-                <h3 className="font-medium">{h}</h3>
-                <p className="mt-1 text-muted">{p}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <section className="border-t border-rule py-16 sm:py-24">
+          <h2 className="text-3xl sm:text-5xl tracking-tight">See it on eight saved runs</h2>
+          <p className="mt-4 text-muted">Warnings, silent agreements and misses, recorded from the shipped code. No key needed.</p>
+          <div className="mt-8"><Ctas /></div>
+        </section>
+      </main>
 
-      <section className="grid gap-12 border-t border-line py-20 md:grid-cols-2">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight">A plain assistant vs Double Take, same question</h2>
-          <dl className="mt-8 space-y-6">
-            <div><dt className="label">Plain</dt><dd className="mt-1">One fluent answer explaining why there are five stages.</dd></div>
-            <div><dt className="label">Double Take</dt><dd className="mt-1">“I gave two different answers to this, so don't take either as confirmed.” Then both, side by side.</dd></div>
-          </dl>
+      <footer className="border-t border-rule">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-4 text-sm text-muted sm:px-6">
+          <Wordmark />
+          <a href={REPO} className="min-h-11 inline-flex items-center hover:text-ink">Source on GitHub</a>
         </div>
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight">What the evaluation found</h2>
-          <dl className="mt-8 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-line bg-surface p-4">
-              <dt className="label">False premise warned</dt>
-              <dd className="mt-2 font-mono text-3xl tabular-nums">9<span className="text-muted">/12</span></dd>
-            </div>
-            <div className="rounded-2xl border border-line bg-surface p-4">
-              <dt className="label">True premise silent</dt>
-              <dd className="mt-2 font-mono text-3xl tabular-nums">7<span className="text-muted">/12</span></dd>
-            </div>
-          </dl>
-          <ul className="mt-5 space-y-3 text-pretty">
-            <li>No false alarms on the false-premise set. Missed 3: two rewrites dropped the premise, and once both answers were wrong the same way.</li>
-            <li>5 students whose premise was right were still warned.</li>
-            <li className="text-sm text-muted">12 items each, one model (gpt-oss-120b), prompts frozen before any result.</li>
-          </ul>
-        </div>
-      </section>
-
-      <section className="mb-20 rounded-[32px] bg-accent px-6 py-14 text-on-accent">
-        <div className="mx-auto max-w-xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight">See it on eight saved runs</h2>
-          <p className="mt-3 opacity-75">Warnings, silent agreements and misses, recorded from the shipped code. No key needed.</p>
-          <div className="mt-8 flex justify-center"><Ctas inverse /></div>
-          <a href={REPO} className="mt-6 inline-flex min-h-11 items-center text-sm underline underline-offset-4 opacity-75">Source on GitHub</a>
-        </div>
-      </section>
-    </main>
+      </footer>
+    </>
   );
 }

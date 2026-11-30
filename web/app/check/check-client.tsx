@@ -1,26 +1,11 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
-import { PrototypeSwitcher } from "@/components/prototype-switcher";
-import { AskKey, ModeSwitch, useReplayProgress } from "@/components/shared";
+import { AskKey, ModeNav, Wordmark, useReplayProgress } from "@/components/shared";
 import { SCOPE, STEPS } from "@/lib/copy";
 import type { Rec, Replay } from "@/lib/replays";
-import { VariantA } from "./variant-a";
-import { VariantB } from "./variant-b";
-import { VariantC } from "./variant-c";
-
-export type VariantProps = {
-  replays: Replay[];
-  r: Replay;
-  setRun: (id: string) => void;
-  step: string | null;
-  ask?: (q: string) => void; // present in live mode
-  busy?: boolean;
-};
-
-const VARIANTS = { A: "Focused side-by-side", B: "Chat thread", C: "Inspector workbench" };
+import { ChatView } from "./chat-view";
 
 /** Live runs: in memory for this tab only (no persistence, by design for a prototype). */
 function useLive() {
@@ -71,35 +56,34 @@ function useLive() {
 
 function LiveError({ error, retry, dismiss }: { error: { q: string; msg: string }; retry: () => void; dismiss: () => void }) {
   return (
-    <div role="alert" className="fixed top-4 left-1/2 z-40 w-[min(40rem,calc(100%-2rem))] -translate-x-1/2 rounded-2xl border border-line bg-surface p-4 shadow-lg text-sm">
-      <div className="flex items-start gap-3">
+    <div role="alert" className="fixed inset-x-0 top-0 z-40 border-b-2 border-signal bg-bg">
+      <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm">
         <p className="flex-1">The model call failed, so nothing is shown. <span className="font-mono text-xs text-muted break-words">({error.msg})</span></p>
-        <button onClick={dismiss} aria-label="Dismiss" className="grid size-8 place-items-center rounded-full hover:bg-subtle cursor-pointer"><X className="size-4" /></button>
+        <button onClick={retry} className="min-h-11 underline underline-offset-4 cursor-pointer">Try again</button>
+        <button onClick={dismiss} aria-label="Dismiss" className="grid size-11 place-items-center cursor-pointer hover:bg-subtle"><X className="size-4" /></button>
       </div>
-      <button onClick={retry} className="mt-3 min-h-10 rounded-full bg-accent px-4 text-on-accent font-medium cursor-pointer">Try again</button>
     </div>
   );
 }
 
 function LiveStart({ ask, busy }: { ask: (q: string) => void; busy: boolean }) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-16">
-      <div className="flex items-center justify-between">
-        <Link href="/" className="font-semibold tracking-tight">Double Take</Link>
-        <ModeSwitch />
-      </div>
-      <div className="mt-16 rounded-[28px] border border-line bg-surface p-6 sm:p-8">
-        <p className="label flex items-center gap-2"><span aria-hidden className="size-2 rounded-full bg-go" />Live</p>
-        <form className="mt-4 flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); ask(String(new FormData(e.currentTarget).get("q"))); }}>
-          <label htmlFor="live-q" className="sr-only">Question</label>
-          <input id="live-q" name="q" autoFocus maxLength={500} placeholder="Ask a question about the course…"
-            className="min-h-12 flex-1 rounded-full border border-line bg-bg px-5 text-base placeholder:text-muted" />
+    <div className="flex min-h-dvh flex-col">
+      <header className="border-b border-rule">
+        <div className="flex items-center justify-between px-4 sm:px-6"><Wordmark className="text-lg" /><ModeNav /></div>
+      </header>
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-16">
+        <p className="flex items-center gap-2 text-sm"><span aria-hidden className="size-2 rounded-full bg-go" />Live</p>
+        <form className="mt-3 flex items-center gap-2 border-y border-rule" onSubmit={(e) => { e.preventDefault(); ask(String(new FormData(e.currentTarget).get("q"))); }}>
+          <label htmlFor="live-q" className="text-muted text-xl">Ask:</label>
+          <input id="live-q" name="q" autoFocus maxLength={500} placeholder="a question about the course"
+            className="min-h-16 min-w-0 flex-1 bg-transparent text-xl outline-none placeholder:text-muted" />
           <AskKey disabled={busy} />
         </form>
-        <p className="mt-4 text-sm text-muted">{SCOPE}</p>
-      </div>
-      <p className="mt-4 text-center text-xs text-muted">Runs the shipped Python check with the server's own key. Nothing is saved.</p>
-    </main>
+        <p className="mt-3 text-sm text-muted">{SCOPE}</p>
+        <p className="mt-10 text-xs text-muted">Runs the shipped Python check with the server's own key. Nothing is saved.</p>
+      </main>
+    </div>
   );
 }
 
@@ -117,28 +101,18 @@ export function CheckClient({ replays }: { replays: Replay[] }) {
     next.set("run", id);
     router.replace(`${pathname}?${next}`, { scroll: false });
   };
-
   const liveR = live.runs.find((x) => x.id === live.sel) ?? live.runs.at(-1);
-  const props: VariantProps | null = !isLive
-    ? { replays, r: saved, setRun: setSaved, step: savedStep }
-    : liveR
-      ? { replays: live.runs, r: liveR, setRun: live.setSel, step: liveR.rec.date ? null : live.step, ask: live.ask, busy: !!live.step }
-      : null;
-  const v = params.get("variant") ?? "A";
 
   return (
     <>
-      {props ? (
-        <>
-          {v === "A" && <VariantA {...props} />}
-          {v === "B" && <VariantB {...props} />}
-          {v === "C" && <VariantC {...props} />}
-        </>
+      {!isLive ? (
+        <ChatView runs={replays} r={saved} setRun={setSaved} step={savedStep} />
+      ) : liveR ? (
+        <ChatView runs={live.runs} r={liveR} setRun={live.setSel} step={liveR.rec.date ? null : live.step} ask={live.ask} busy={!!live.step} />
       ) : (
         <LiveStart ask={live.ask} busy={!!live.step} />
       )}
       {isLive && live.error && <LiveError error={live.error} retry={() => live.ask(live.error!.q)} dismiss={() => live.setError(null)} />}
-      <PrototypeSwitcher variants={VARIANTS} />
     </>
   );
 }

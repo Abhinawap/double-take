@@ -4,13 +4,22 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowUp } from "lucide-react";
+import { ArrowRight, Minus, Plus } from "lucide-react";
 import { STEPS } from "@/lib/copy";
 import type { Rec, Replay } from "@/lib/replays";
 
+/** Lowercase two-tone wordmark, after "dasprogramm". */
+export function Wordmark({ className = "" }: { className?: string }) {
+  return (
+    <Link href="/" className={`tracking-tight ${className}`}>
+      <span className="text-muted">double</span>take
+    </Link>
+  );
+}
+
 export function Md({ children, className = "" }: { children: string; className?: string }) {
   return (
-    <div className={`prose prose-stone dark:prose-invert max-w-none prose-sm prose-table:text-xs prose-table:block prose-table:overflow-x-auto ${className}`}>
+    <div className={`prose prose-stone dark:prose-invert max-w-none prose-sm prose-headings:font-medium prose-table:text-xs prose-table:block prose-table:overflow-x-auto ${className}`}>
       <ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown>
     </div>
   );
@@ -28,18 +37,18 @@ export function useReplayProgress(r: Replay) {
   return i < steps.length ? steps[i] : null;
 }
 
-/** Three indicator dots, lit in turn: the stage a Braun-style readout is on. */
+/** Three dots, lit in turn. */
 export function Progress({ label, live }: { label: string; live?: boolean }) {
   const at = Math.max(0, STEPS.indexOf(label));
   return (
-    <div role="status" aria-live="polite" className="flex items-center gap-3 py-6 text-sm">
+    <div role="status" aria-live="polite" className="flex items-center gap-3 py-4 text-sm">
       <span aria-hidden className="flex gap-1.5">
         {STEPS.map((s, i) => (
-          <span key={s} className={`size-2 rounded-full ${i < at ? "bg-ink" : i === at ? "bg-ink animate-pulse" : "bg-line"}`} />
+          <span key={s} className={`size-2 rounded-full ${i < at ? "bg-ink" : i === at ? "bg-ink animate-pulse" : "bg-soft"}`} />
         ))}
       </span>
       {label}
-      {!live && <span className="text-xs text-muted">(saved run, timing simulated)</span>}
+      {!live && <span className="text-muted">(saved run, timing simulated)</span>}
     </div>
   );
 }
@@ -48,13 +57,13 @@ export function Provenance({ rec }: { rec: Rec }) {
   if (!rec.date) return null;
   return (
     <p className="font-mono text-xs text-muted">
-      {rec.live ? "Live run" : "Saved run"} · {rec.model} · temperature {rec.temperature} · top_p {rec.top_p} · prompts {rec.prompt_version} · {rec.date}
+      {rec.live ? "Live run" : "Saved run"} ● {rec.model} ● temperature {rec.temperature} ● top_p {rec.top_p} ● prompts {rec.prompt_version} ● {rec.date}
     </p>
   );
 }
 
-/** Saved runs | Live, as a two-position slide switch. */
-export function ModeSwitch() {
+/** "Saved runs  Live" as text links; the active one gets the orange underline. */
+export function ModeNav() {
   const params = useSearchParams();
   const pathname = usePathname();
   const live = params.get("mode") === "live";
@@ -65,28 +74,42 @@ export function ModeSwitch() {
     return `${pathname}?${next}`;
   };
   const cls = (on: boolean) =>
-    `inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium ${on ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"}`;
+    `inline-flex min-h-11 items-center gap-1.5 underline-offset-[6px] decoration-2 ${on ? "underline decoration-signal" : "text-muted hover:text-ink"}`;
   return (
-    <div role="group" aria-label="Mode" className="inline-flex rounded-full bg-subtle p-1">
-      <Link href={href("saved")} aria-current={!live} className={cls(!live)}>Saved runs</Link>
-      <Link href={href("live")} aria-current={live} className={cls(live)}>
+    <nav aria-label="Mode" className="flex gap-5">
+      <Link href={href("saved")} aria-current={!live ? "page" : undefined} className={cls(!live)}>Saved runs</Link>
+      <Link href={href("live")} aria-current={live ? "page" : undefined} className={cls(live)}>
         <span aria-hidden className={`size-1.5 rounded-full ${live ? "bg-go" : "bg-muted"}`} />Live
       </Link>
-    </div>
+    </nav>
   );
 }
 
-/** Round "key" submit button, ET66-style. */
+/** Submit at the end of a hairline input row. */
 export function AskKey({ disabled }: { disabled?: boolean }) {
   return (
     <button type="submit" disabled={disabled} aria-label="Ask"
-      className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-on-accent cursor-pointer transition-opacity hover:opacity-85 disabled:opacity-30 disabled:cursor-not-allowed">
-      <ArrowUp className="size-4" />
+      className="grid size-11 shrink-0 place-items-center cursor-pointer hover:bg-subtle disabled:opacity-30 disabled:cursor-not-allowed">
+      <ArrowRight className="size-5" />
     </button>
   );
 }
 
-export function BehindTheCheck({ rec, open = false }: { rec: Rec; open?: boolean }) {
+/** Hairline row that opens with + and closes with − (Das Programm's "More info +"). */
+export function Row({ title, children, open = false }: { title: React.ReactNode; children: React.ReactNode; open?: boolean }) {
+  return (
+    <details open={open} className="group border-b border-rule">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 [&::-webkit-details-marker]:hidden">
+        <span>{title}</span>
+        <Plus aria-hidden className="size-4 shrink-0 group-open:hidden" />
+        <Minus aria-hidden className="size-4 shrink-0 hidden group-open:block" />
+      </summary>
+      <div className="pb-4">{children}</div>
+    </details>
+  );
+}
+
+export function BehindTheCheck({ rec }: { rec: Rec }) {
   if (!rec.date) return null;
   const rows: [string, string | undefined | null][] = [
     ["Leading", rec.leading === undefined ? undefined : rec.leading ? "yes" : "no"],
@@ -98,18 +121,16 @@ export function BehindTheCheck({ rec, open = false }: { rec: Rec; open?: boolean
     ["Check failure", rec.failure],
   ];
   return (
-    <details open={open} className="rounded-2xl border border-line bg-surface text-sm">
-      <summary className="cursor-pointer px-4 py-3 font-medium min-h-11 flex flex-wrap items-center gap-x-2">
-        Behind the check <span className="font-normal text-muted">(not shown to a student)</span>
-      </summary>
-      <dl className="grid gap-3 px-4 pb-4">
+    <Row title={<>Behind the check <span className="text-muted">(not shown to a student)</span></>}>
+      <dl className="divide-y divide-soft text-sm">
         {rows.filter(([, v]) => v).map(([k, v]) => (
-          <div key={k}>
-            <dt className="label">{k}</dt>
-            <dd className="mt-0.5">{v}</dd>
+          <div key={k} className="grid gap-1 py-2 sm:grid-cols-[11rem_1fr]">
+            <dt className="text-muted">{k}:</dt>
+            <dd>{v}</dd>
           </div>
         ))}
       </dl>
-    </details>
+      <div className="pt-2"><Provenance rec={rec} /></div>
+    </Row>
   );
 }
