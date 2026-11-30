@@ -76,11 +76,11 @@ export function ChatView({ runs, r, setRun, step, ask, busy }: ViewProps) {
             ))}
           </ul>
           <form onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget; ask?.(String(new FormData(f).get("q"))); f.reset(); }}
-            className="flex items-center gap-2 border-b border-rule">
+            className="flex items-center gap-2 border-b border-rule px-1 focus-within:bg-subtle">
             <label htmlFor="ask" className="text-muted">Ask:</label>
             <input id="ask" name="q" disabled={!ask} maxLength={500}
               placeholder={ask ? "a question about the course" : "switch to Live to ask your own"}
-              className="min-h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted disabled:cursor-not-allowed" />
+              className="min-h-12 min-w-0 flex-1 bg-transparent text-base focus-visible:outline-none placeholder:text-muted disabled:cursor-not-allowed" />
             <AskKey disabled={!ask || busy} />
           </form>
           <p className="py-3 text-xs text-muted">{SCOPE}</p>
