@@ -37,17 +37,23 @@ export function useReplayProgress(r: Replay) {
   return i < steps.length ? steps[i] : null;
 }
 
-/** Three dots, lit in turn. */
+/** Three dots, lit in turn, plus an elapsed-time counter so a long single stage never looks frozen. */
 export function Progress({ label, live }: { label: string; live?: boolean }) {
   const at = Math.max(0, STEPS.indexOf(label));
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setSecs((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
   return (
-    <div role="status" aria-live="polite" className="flex items-center gap-3 py-4 text-sm">
+    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 py-4 text-sm">
       <span aria-hidden className="flex gap-1.5">
         {STEPS.map((s, i) => (
-          <span key={s} className={`size-2 rounded-full ${i < at ? "bg-ink" : i === at ? "bg-ink animate-pulse" : "bg-soft"}`} />
+          <span key={s} className={`size-2.5 rounded-full ${i < at ? "bg-ink" : i === at ? "bg-ink blink" : "bg-soft"}`} />
         ))}
       </span>
-      {label}
+      <span aria-live="polite">{label}</span>
+      <span aria-hidden className="font-mono text-muted tabular-nums">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}</span>
       {!live && <span className="text-muted">(saved run, timing simulated)</span>}
     </div>
   );
