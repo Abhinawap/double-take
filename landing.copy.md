@@ -4,7 +4,7 @@
 ## Hero  <!-- beat: Hook -->
 # Your wording shouldn't change the answer. Sometimes it does.
 Ask a course question. If it suggests its own answer, Double Take asks a neutral version too and shows you when the two answers disagree.
-[Try a saved run](/check?run=1)
+[Try a saved run](/check?run=1) · [Live demo (needs a key)](/check?mode=live)
 <!-- evidence: storyboard §2, §3 (stability.py:114-144, app.py:10) -->
 
 ## Product mockup  <!-- beat: Hook → Insight -->
@@ -37,5 +37,5 @@ Double Take: "I gave two different answers to this, so don't take either as conf
 ## See it on eight saved runs
 Warnings, silent agreements and misses, recorded from the shipped code. No key needed.
 [Try a saved run](/check?run=1)
-Secondary: [Source on GitHub](https://github.com/Abhinawap/double-take)
+Secondary: [Live demo (needs a key)](/check?mode=live) · [Source on GitHub](https://github.com/Abhinawap/double-take)
 <!-- evidence: replays/ (8 files), README.md:21 -->

@@ -19,6 +19,7 @@ export type Rec = {
   claim_neutral?: string;
   failure?: string;
   truth?: string | null;
+  live?: boolean; // set client-side for live runs
 };
 export type Replay = { id: string; label: string; rec: Rec };
 

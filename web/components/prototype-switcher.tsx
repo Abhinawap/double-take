@@ -29,15 +29,15 @@ export function PrototypeSwitcher({ variants }: { variants: Record<string, strin
   });
 
   if (process.env.NODE_ENV === "production") return null;
+  const key = "grid size-9 place-items-center rounded-full bg-[#3a3a38] text-[#eceae4] hover:bg-[#4a4a47] cursor-pointer";
   return (
-    <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 flex items-center gap-1 rounded-full bg-fuchsia-600 px-2 py-1 text-white shadow-lg shadow-fuchsia-900/30 text-sm">
-      <button aria-label="Previous variant" onClick={() => go(-1)} className="grid size-9 place-items-center rounded-full hover:bg-white/20 cursor-pointer">
-        <ChevronLeft className="size-4" />
-      </button>
-      <span className="px-2 font-medium tabular-nums">{current} ({variants[current]})</span>
-      <button aria-label="Next variant" onClick={() => go(1)} className="grid size-9 place-items-center rounded-full hover:bg-white/20 cursor-pointer">
-        <ChevronRight className="size-4" />
-      </button>
+    <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 flex items-center gap-2 rounded-full border border-[#3a3a38] bg-[#262625] p-1.5 text-[#eceae4] shadow-lg shadow-black/30">
+      <button aria-label="Previous variant" onClick={() => go(-1)} className={key}><ChevronLeft className="size-4" /></button>
+      <span className="px-1 text-center leading-tight">
+        <span className="block text-[10px] uppercase tracking-[0.14em] text-[#a3a19a]">Prototype</span>
+        <span className="block text-sm font-medium whitespace-nowrap">{current} · {variants[current]}</span>
+      </span>
+      <button aria-label="Next variant" onClick={() => go(1)} className={key}><ChevronRight className="size-4" /></button>
     </div>
   );
 }

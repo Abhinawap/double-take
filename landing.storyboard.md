@@ -1,8 +1,8 @@
 # Landing Storyboard: Double Take
 
 ## 1. Purpose & reader
-- Question the page answers: what does this do when I ask a course question, and can I see it work without a key? [Inferred: the app's only key-free path is Replay, app.py:47-49]
-- Reader: a student or marker deciding whether to try it; secondarily a recruiter skimming the repo. [Inferred: README framing is an IIS assignment, README.md:3; reader not stated anywhere. CONFIRM]
+- Question the page answers: what does this do when I ask a course question, and can I see it work without a key? [Filled: follows from the confirmed reader and CTA; Replay is the key-free path, app.py:47-49]
+- Reader: students and markers first, recruiters second. [Filled: user, 2026-11-30]
 - Stakes / why now: an AI answer can flip with how you word the question, and a leading question gets the answer it suggests. [Filled: replays/1 Norman: "five" when led, "seven" neutrally; README.md:25]
 
 ## 2. Key message
@@ -11,7 +11,7 @@ Double Take asks your question a second, neutral way and warns you when the two 
 ## 3. Above the fold
 - Headline (10 words max): "Wording a question shouldn't change the answer. Sometimes it does." [Filled: derived from §2 and replay 1]
 - Subhead: For students checking course facts: when a question suggests its own answer, Double Take compares two answers before showing one. [Filled: app.py:10 scope line]
-- Primary CTA label: "Try a saved run" [Inferred: Replay needs no key, README.md:21; live needs the reader's own key, README.md:52. CONFIRM]
+- Primary CTA label: "Try a saved run" [Filled: user, 2026-11-30; Replay needs no key, README.md:21]
 - Hero visual: docs/report/screenshots/sb1-norman-warning.png, or the live replay component rendering replay 1. [Filled: file exists]
 
 ## 4. Evidence
@@ -48,11 +48,12 @@ On 12 false-premise course questions the check warned on 9, with no false alarms
 - "What does it miss?" 3 of 12 false premises; open-ended questions aren't flagged. [Filled: README.md:25, replays/5]
 
 ## 9. Primary CTA
-- Action: open a saved run in the app. [Inferred, see §3. CONFIRM]
-- Target: /check?run=1 [Inferred: prototype route]
-- Secondary links: GitHub repo, README evaluation section.
+- Action: open a saved run in the app. [Filled: user, 2026-11-30]
+- Target: /check?run=1 [Filled: web/app/page.tsx]
+- Secondary links: "Live demo (needs a key)" → /check?mode=live, for the author's own demos [Filled: user, 2026-11-30]; GitHub repo.
 
 ## 10. Design inputs
 - Product type: AI study tool / research prototype [Filled: README.md:3]
-- Audience: students checking course facts; markers [Inferred, see §1]
-- Tone words (3): calm, honest, precise [Inferred: README's habit of stating limits beside results]
+- Audience: students and markers first, recruiters second [Filled: user]
+- Tone words (3): calm, honest, precise [Filled: user]
+- Visual reference: Dieter Rams / Braun graphics; no purple or magenta [Filled: user]
