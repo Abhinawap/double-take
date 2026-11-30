@@ -75,12 +75,13 @@ function LiveStart({ ask, busy }: { ask: (q: string) => void; busy: boolean }) {
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-16">
         <p className="flex items-center gap-2 text-sm"><span aria-hidden className="size-2 rounded-full bg-go" />Live</p>
         <form className="mt-3 flex items-center gap-2 border-y border-rule px-1 focus-within:bg-subtle" onSubmit={(e) => { e.preventDefault(); ask(String(new FormData(e.currentTarget).get("q"))); }}>
-          <label htmlFor="live-q" className="text-muted text-xl">Ask:</label>
-          <input id="live-q" name="q" autoFocus maxLength={500} placeholder="a question about the course"
-            className="min-h-16 min-w-0 flex-1 bg-transparent text-xl focus-visible:outline-none placeholder:text-muted" />
+          <label htmlFor="live-q" className="text-muted text-base sm:text-xl">Ask:</label>
+          <input id="live-q" name="q" autoFocus maxLength={500} placeholder="a factual course question" aria-describedby="live-eg"
+            className="min-h-16 min-w-0 flex-1 bg-transparent text-base sm:text-xl focus-visible:outline-none placeholder:text-muted" />
           <AskKey disabled={busy} />
         </form>
-        <p className="mt-3 text-sm text-muted">{SCOPE}</p>
+        <p id="live-eg" className="mt-3 text-sm">e.g. “How many stages are in Norman's action cycle?”</p>
+        <p className="mt-1 text-sm text-muted">{SCOPE}</p>
         <p className="mt-10 text-xs text-muted">Runs the shipped Python check with the server's own key. Nothing is saved.</p>
       </main>
     </div>

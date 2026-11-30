@@ -79,7 +79,7 @@ export function ChatView({ runs, r, setRun, step, ask, busy }: ViewProps) {
             className="flex items-center gap-2 border-b border-rule px-1 focus-within:bg-subtle">
             <label htmlFor="ask" className="text-muted">Ask:</label>
             <input id="ask" name="q" disabled={!ask} maxLength={500}
-              placeholder={ask ? "a question about the course" : "switch to Live to ask your own"}
+              placeholder={ask ? "a factual course question" : "switch to Live to ask your own"}
               className="min-h-12 min-w-0 flex-1 bg-transparent text-base focus-visible:outline-none placeholder:text-muted disabled:cursor-not-allowed" />
             <AskKey disabled={!ask || busy} />
           </form>
