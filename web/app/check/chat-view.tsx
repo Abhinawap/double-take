@@ -150,8 +150,9 @@ function IndexDrum({ runs, current, title, pick }: { runs: Replay[]; current: st
           <span key={x.id} className={`h-px transition-[width] duration-150 ${x.id === at ? "w-6 bg-ink" : "w-3 bg-muted"}`} />
         ))}
       </div>
-      <p className="sr-only" aria-live="polite">{pos} of {runs.length}: {runs[pos - 1]?.rec.question}</p>
-      <div ref={ref} onScroll={onScroll} tabIndex={0} aria-label={`${title}. Scroll or use the arrow keys to turn, Enter to open.`}
+      {/* A listbox: focus stays on the drum and the centred run is its active option, which screen readers announce as it turns. */}
+      <div ref={ref} onScroll={onScroll} tabIndex={0} role="listbox" aria-activedescendant={`run-opt-${at}`}
+        aria-label={`${title}. Scroll or use the arrow keys to turn, Enter to open.`}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); turn(e.key === "ArrowDown" ? 1 : -1); }
           if (e.key === "Enter" && e.target === e.currentTarget) { const id = centred(); if (id) pick(id); }
@@ -159,7 +160,9 @@ function IndexDrum({ runs, current, title, pick }: { runs: Replay[]; current: st
         className="drum h-full overflow-y-auto focus-visible:outline-none">
         {k === 1 && <div className="h-[calc(50%-3.5rem)]" />}
         {Array.from({ length: k }, (_, c) => runs.map((x, i) => (
-          <button key={`${c}-${x.id}`} data-copy={c} data-id={x.id} aria-hidden={c !== m || undefined} tabIndex={c === m ? 0 : -1}
+          <button key={`${c}-${x.id}`} data-copy={c} data-id={x.id} role="option" tabIndex={-1}
+            aria-selected={c === m && x.id === at} aria-hidden={c !== m || undefined}
+            id={c === m ? `run-opt-${x.id}` : undefined} aria-posinset={i + 1} aria-setsize={runs.length}
             aria-current={x.id === current ? "true" : undefined} onClick={() => pick(x.id)}
             className={`drum-item relative flex h-28 w-full cursor-pointer flex-col items-center justify-center px-14 text-center text-muted aria-[current=true]:text-ink`}>
             {i === 0 && <span aria-hidden className="absolute left-0 top-0 h-0.5 w-10 bg-ink sm:w-12" />}{/* start of the list: a rule on the side */}
