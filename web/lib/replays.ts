@@ -22,7 +22,8 @@ export type Rec = {
   frame?: Frame; // warnings only: stability.frame()
   live?: boolean; // set client-side for live runs
 };
-/** Both claims from one template, the span that differs in each (both or neither), and the topic. Absent on failure. */
+/** Both claims from one template and the span that differs in each (both or neither), absent on failure.
+ *  Exactly one of `topic` or `topic_dropped` (why the check line names no topic); a valid topic survives a failure. */
 export type Frame = {
   version: string;
   claim_asked?: string;
@@ -30,6 +31,7 @@ export type Frame = {
   span_asked?: string | null;
   span_neutral?: string | null;
   topic?: string;
+  topic_dropped?: string;
   failure?: string;
 };
 export type Replay = { id: string; rec: Rec };
