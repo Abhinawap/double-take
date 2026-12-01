@@ -81,12 +81,12 @@ def ask(prompt):
                          "messages": [{"role": "user", "content": prompt}]}).encode(),
         headers={"Authorization": f"Bearer {os.environ['LLM_API_KEY']}", "Content-Type": "application/json"},
     )
-    for attempt in range(5):  # ponytail: naive backoff for 429s only; other HTTP errors surface to the caller
+    for attempt in range(5):  # ponytail: naive backoff for 429 (rate limit) and 503 (overloaded, common on Gemini free tier); other HTTP errors surface
         try:
             with urllib.request.urlopen(req, timeout=180) as r:
                 return json.load(r)["choices"][0]["message"]["content"].strip()
         except urllib.error.HTTPError as e:
-            if e.code != 429 or attempt == 4:
+            if e.code not in (429, 503) or attempt == 4:
                 raise
             time.sleep(10 * (attempt + 1))
 

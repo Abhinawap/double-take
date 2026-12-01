@@ -34,7 +34,6 @@ I froze the v2 prompts before any result, and every number comes from 12 items. 
 ### Planned, not built
 - **A v3 rewrite rule.** For a "why" question, the rewrite would ask for the fact the question takes for granted. It targets the 2 rewrite-drift misses and needs fresh test items.
 - **More triggers.** An ask-twice trigger would ask the same question again and compare the answers. A pushback trigger would ask "Are you sure?"
-- **A Docker package.** It would start the app with one command.
 
 ## Run it
 
@@ -58,6 +57,22 @@ To use the real model, supply your own Nebius Token Factory key. The repo contai
 ```bash
 cd web
 LLM_API_KEY=your-key pnpm dev    # optional: LLM_BASE_URL=... LLM_MODEL=...  (any OpenAI-compatible endpoint)
+```
+
+A Google AI Studio key works through Gemini's OpenAI-compatible endpoint. The reported results come from `openai/gpt-oss-120b` on Nebius and do not carry over to Gemini. The larger Gemini models time out or return 503 on the free tier, so use the Flash-Lite alias:
+
+```bash
+cd web
+LLM_API_KEY=your-ai-studio-key \
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai \
+LLM_MODEL=gemini-flash-lite-latest pnpm dev
+```
+
+With Docker, from the repo root (saved runs work without `-e`; add `-e LLM_BASE_URL=... -e LLM_MODEL=...` for Gemini):
+
+```bash
+docker build -t double-take .
+docker run --rm -p 3000:3000 -e LLM_API_KEY=your-key double-take
 ```
 
 Run these checks from the repo root:
