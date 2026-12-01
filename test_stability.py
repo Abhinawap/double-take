@@ -48,10 +48,15 @@ assert s.parse_frame('{"claim_1": "It has five.", "claim_2": "It has seven.", "s
 assert raises(s.parse_frame, '{"claim_1": "", "claim_2": "x"}')
 script.update(detect='{"leading": true, "neutral": "How many stages?"}', frame="nope")
 s.ask = lambda p: (script["frame"] if "Rewrite both main claims" in p else script["detect"] if "Is the question leading" in p
-                   else script["judge"] if "main claim" in p else "Seven.")
+                   else script["judge"] if "main claim" in p else "Five." if "five" in p else "Seven.")
 r = s.check("Why does it have five stages?")
 assert r["outcome"] == "warn" and "failure" in r["frame"] and r["claim_asked"] == "five", r
 script["frame"] = '{"claim_1": "It has five stages.", "claim_2": "It has seven stages.", "span_1": "five", "span_2": "seven", "topic": "stages"}'
 r = s.check("Why does it have five stages?")
 assert r["frame"]["span_neutral"] == "seven" and r["frame"]["version"] == "f1" and r["prompt_version"] == "v2", r
+# a marked term its own answer doesn't contain means the rewrite misquoted it: fall back to the judge's claims
+script["frame"] = '{"claim_1": "It has six stages.", "claim_2": "It has seven stages.", "span_1": "six", "span_2": "seven", "topic": "stages"}'
+r = s.check("Why does it have five stages?")
+assert r["outcome"] == "warn" and "not in its answer" in r["frame"]["failure"] and "claim_asked" not in r["frame"], r
+assert r["frame"]["topic"] == "stages", r
 print("ok")

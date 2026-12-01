@@ -157,7 +157,12 @@ def frame(q, a, b, ca, cb):
     Shown only on a warning; a failure here leaves the warning standing with the judge's claims."""
     out = {"version": FRAME_VERSION, "date": datetime.date.today().isoformat(), "raw": []}
     try:
-        out.update(_with_retry(FRAME_PROMPT.format(q=q, a=a, b=b, ca=ca, cb=cb), parse_frame, out["raw"]))
+        f = _with_retry(FRAME_PROMPT.format(q=q, a=a, b=b, ca=ca, cb=cb), parse_frame, out["raw"])
+        out["topic"] = f["topic"]
+        # a marked term missing from its own answer means the rewrite misquoted it; "7" vs "seven" also lands here, losing only the marks
+        if f["span_asked"] and not (f["span_asked"].lower() in a.lower() and f["span_neutral"].lower() in b.lower()):
+            raise CheckFailed(f"marked term not in its answer: {f['span_asked']!r}, {f['span_neutral']!r}")
+        out.update(f)
     except CheckFailed as e:
         out["failure"] = str(e)
     return out
