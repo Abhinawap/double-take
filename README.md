@@ -10,6 +10,8 @@ This is the `prototype/ui` branch, with a Next.js front end. The version handed 
 
 The clip replays saved runs, with no key and no live model.
 
+Try the saved runs at [double-take-tawny.vercel.app](https://double-take-tawny.vercel.app/check?run=1). Live mode there has no key, so it only works locally or in Docker.
+
 ## The check warned on 9 of 12 false premises, with no false alarms
 
 ![Instability warning: asked leadingly, the model says Norman's model has five stages; asked neutrally, seven](docs/img/norman-warning.png)
