@@ -2,7 +2,7 @@
 
 A study-assistant feature that warns you when the AI's answer changes with how you word the question.
 
-README prose: 1442 words, not counting code, commands and links.
+README prose: 1506 words, not counting code, commands and links.
 
 This is the `prototype/ui` branch, with a Next.js front end. The version handed in for IIS Assignment 2 is tag [`a2-submission`](https://github.com/Abhinawap/double-take/tree/a2-submission) (14e67ed), with the Streamlit app.
 
