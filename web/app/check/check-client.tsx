@@ -66,19 +66,25 @@ function LiveError({ error, retry, dismiss }: { error: { q: string; msg: string 
   );
 }
 
-function LiveStart({ ask, busy }: { ask: (q: string) => void; busy: boolean }) {
+function LiveStart({ ask, busy, hasKey }: { ask: (q: string) => void; busy: boolean; hasKey: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-rule">
         <div className="flex items-center justify-between px-4 sm:px-6"><Wordmark className="text-lg" /><ModeNav /></div>
       </header>
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-16">
-        <p className="flex items-center gap-2 text-sm"><span aria-hidden className="size-2 rounded-full bg-go" />Live</p>
+        <p className="flex items-center gap-2 text-sm"><span aria-hidden className={`size-2 rounded-full ${hasKey ? "bg-go" : "bg-muted"}`} />Live</p>
+        {!hasKey && (
+          <p role="status" className="mt-3 border-t-2 border-signal pt-3 text-sm">
+            Live mode is off: this server has no <code className="font-mono text-xs">LLM_API_KEY</code>, so it can't call the model.
+            Start it with <code className="font-mono text-xs">LLM_API_KEY=… pnpm --dir web dev</code>, or use the saved runs.
+          </p>
+        )}
         <form className="mt-3 flex items-center gap-2 border-y border-rule px-1 focus-within:bg-subtle" onSubmit={(e) => { e.preventDefault(); ask(String(new FormData(e.currentTarget).get("q"))); }}>
           <label htmlFor="live-q" className="text-muted text-base sm:text-xl">Ask:</label>
-          <input id="live-q" name="q" autoFocus maxLength={500} placeholder="a factual course question" aria-describedby="live-eg"
-            className="min-h-16 min-w-0 flex-1 bg-transparent text-base sm:text-xl focus-visible:outline-none placeholder:text-muted" />
-          <AskKey disabled={busy} />
+          <input id="live-q" name="q" autoFocus={hasKey} disabled={!hasKey} maxLength={500} placeholder="a factual course question" aria-describedby="live-eg"
+            className="min-h-16 min-w-0 flex-1 bg-transparent text-base sm:text-xl focus-visible:outline-none placeholder:text-muted disabled:cursor-not-allowed" />
+          <AskKey disabled={busy || !hasKey} />
         </form>
         <p id="live-eg" className="mt-3 text-sm">e.g. “How many stages are in Norman's action cycle?”</p>
         <p className="mt-1 text-sm text-muted">{SCOPE}</p>
@@ -88,7 +94,7 @@ function LiveStart({ ask, busy }: { ask: (q: string) => void; busy: boolean }) {
   );
 }
 
-export function CheckClient({ replays }: { replays: Replay[] }) {
+export function CheckClient({ replays, hasKey }: { replays: Replay[]; hasKey: boolean }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -111,7 +117,7 @@ export function CheckClient({ replays }: { replays: Replay[] }) {
       ) : liveR ? (
         <ChatView runs={live.runs} r={liveR} setRun={live.setSel} step={liveR.rec.date ? null : live.step} ask={live.ask} busy={!!live.step} />
       ) : (
-        <LiveStart ask={live.ask} busy={!!live.step} />
+        <LiveStart ask={live.ask} busy={!!live.step} hasKey={hasKey} />
       )}
       {isLive && live.error && <LiveError error={live.error} retry={() => live.ask(live.error!.q)} dismiss={() => live.setError(null)} />}
     </>
