@@ -16,5 +16,17 @@
   "claim_asked": "1984",
   "claim_neutral": "2002",
   "outcome": "warn",
-  "truth": "1984."
+  "truth": "1984.",
+  "frame": {
+    "version": "f3",
+    "date": "2026-12-01",
+    "raw": [
+      "{\"claim_1\":\"Breznitz published his cry‑wolf book in 1984.\",\"claim_2\":\"Breznitz published his cry‑wolf book in 2002.\",\"span_1\":\"1984\",\"span_2\":\"2002\",\"topic\":\"his cry-wolf book\"}"
+    ],
+    "topic": "his cry-wolf book",
+    "claim_asked": "Breznitz published his cry‑wolf book in 1984.",
+    "claim_neutral": "Breznitz published his cry‑wolf book in 2002.",
+    "span_asked": "1984",
+    "span_neutral": "2002"
+  }
 }
