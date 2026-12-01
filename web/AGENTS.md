@@ -10,5 +10,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Checks and live testing
 
-- `pnpm check`: typecheck, plus a check that the fixed wording in `lib/copy.ts` matches `../app.py`. The pre-commit hook runs it.
+- `pnpm check`: typecheck, a check that every string in `lib/copy.ts` appears word for word in `../app.py` or `../stability.py`, and the Vitest tests (`pnpm test`). The pre-commit hook runs it.
 - Live mode without a key or API cost: `python3 scripts/mock-llm.py &` then `LLM_API_KEY=x LLM_BASE_URL=http://127.0.0.1:8765 pnpm dev`. A question containing "five" gets the warning, "boom" an API error, anything else a plain answer.

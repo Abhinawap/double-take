@@ -1,5 +1,6 @@
 // Live mode: runs the shipped Python stability.check() (repo root) and streams its progress as NDJSON,
 // so live answers come from the same code the evaluation ran. Local demo only.
+// ponytail: one Python process per request and no auth, fine on localhost; deploying it needs auth, rate limits and a worker
 import { spawn } from "node:child_process";
 import path from "node:path";
 

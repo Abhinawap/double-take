@@ -28,12 +28,13 @@ export function Md({ children, className = "" }: { children: string; className?:
 /** Replays the stage labels of stability.check() so the hold before the answer is visible. Timing is simulated. */
 export function useReplayProgress(r: Replay) {
   const steps = r.rec.leading ? STEPS : STEPS.slice(0, 1);
-  const [i, setI] = useState(0);
+  // The count is keyed by run, so a newly opened run starts at step 0 on its first render instead of flashing its answer
+  const [s, setS] = useState({ id: r.id, i: 0 });
   useEffect(() => {
-    setI(0);
-    const t = setInterval(() => setI((n) => n + 1), 700);
+    const t = setInterval(() => setS((p) => ({ id: r.id, i: p.id === r.id ? p.i + 1 : 1 })), 700);
     return () => clearInterval(t);
   }, [r.id]);
+  const i = s.id === r.id ? s.i : 0;
   return i < steps.length ? steps[i] : null;
 }
 
