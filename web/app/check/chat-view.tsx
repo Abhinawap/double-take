@@ -2,10 +2,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 // The chat thread (variant B, chosen 2026-11-30), styled after Das Programm: hairline rows, + / − to open,
 // and an Index of all runs (after their archive's Index mode) that revolves like a drum as you scroll.
-import { BehindTheCheck, AskKey, Md, ModeNav, Progress, Row, Wordmark } from "@/components/shared";
-import { FAILED, HEADLINE, NEITHER, SCOPE } from "@/lib/copy";
+import { BehindTheCheck, AskKey, Md, ModeNav, Progress, Wordmark } from "@/components/shared";
+import { FAILED, SCOPE } from "@/lib/copy";
 import type { Replay } from "@/lib/replays";
 import { copyCount, wrapShift } from "@/lib/drum";
+import { useSearchParams } from "next/navigation";
+import { PrototypeSwitcher } from "@/components/prototype-switcher";
+import { WARNINGS, WarningA, WarningB, WarningC } from "./_prototype/warnings";
 
 export type ViewProps = {
   runs: Replay[];
@@ -19,6 +22,7 @@ export type ViewProps = {
 export function ChatView({ runs, r, setRun, step, ask, busy }: ViewProps) {
   const { rec } = r;
   const [index, setIndex] = useState(false);
+  const Other = ({ B: WarningB, C: WarningC } as Record<string, typeof WarningB>)[useSearchParams().get("variant") ?? "A"]; // PROTOTYPE
   const branches = [
     { label: "As you asked", q: rec.question, claim: rec.claim_asked, ans: rec.answer },
     { label: "Asked neutrally", q: rec.neutral, claim: rec.claim_neutral, ans: rec.neutral_answer },
@@ -47,24 +51,7 @@ export function ChatView({ runs, r, setRun, step, ask, busy }: ViewProps) {
         </div>
 
         {step ? <Progress label={step} live={rec.live} /> : rec.outcome === "warn" ? (
-          <section aria-label="Instability warning">
-            <p className="flex items-start gap-3 border-t-2 border-signal pt-4 text-lg leading-snug">
-              <span aria-hidden className="mt-2 size-2.5 shrink-0 rounded-full bg-signal" />{HEADLINE}
-            </p>
-            <div className="mt-6 border-t border-rule">
-              {branches.map((b) => (
-                <Row key={b.label} title={
-                  <span className="block py-1">
-                    <span className="block text-sm"><span className="text-muted">{b.label}:</span> {b.q}</span>
-                    <span className="mt-1 block font-medium leading-snug">{b.claim}</span>
-                  </span>
-                }>
-                  <Md>{b.ans ?? ""}</Md>
-                </Row>
-              ))}
-            </div>
-            <p className="mt-4 text-sm text-muted">{NEITHER}</p>
-          </section>
+          <>{Other ? <Other branches={branches} /> : <WarningA rec={rec} />}<PrototypeSwitcher variants={WARNINGS} /></>
         ) : (
           <section className="space-y-4">
             {rec.outcome === "check_failed" && <p className="border-t-2 border-signal pt-3 text-sm text-signal-ink">{FAILED}</p>}
