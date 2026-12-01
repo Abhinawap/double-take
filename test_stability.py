@@ -1,4 +1,5 @@
 """Checks for the parts of stability.py that must never fail open. Run: python3 test_stability.py"""
+import hashlib, pathlib, re
 import stability as s
 
 
@@ -53,10 +54,22 @@ r = s.check("Why does it have five stages?")
 assert r["outcome"] == "warn" and "failure" in r["frame"] and r["claim_asked"] == "five", r
 script["frame"] = '{"claim_1": "It has five stages.", "claim_2": "It has seven stages.", "span_1": "five", "span_2": "seven", "topic": "stages"}'
 r = s.check("Why does it have five stages?")
-assert r["frame"]["span_neutral"] == "seven" and r["frame"]["version"] == "f1" and r["prompt_version"] == "v2", r
+assert r["frame"]["span_neutral"] == "seven" and r["frame"]["version"] == "f2" and r["prompt_version"] == "v2", r
 # a marked term its own answer doesn't contain means the rewrite misquoted it: fall back to the judge's claims
 script["frame"] = '{"claim_1": "It has six stages.", "claim_2": "It has seven stages.", "span_1": "six", "span_2": "seven", "topic": "stages"}'
 r = s.check("Why does it have five stages?")
 assert r["outcome"] == "warn" and "not in its answer" in r["frame"]["failure"] and "claim_asked" not in r["frame"], r
 assert r["frame"]["topic"] == "stages", r
+# guards on the prompts themselves (retro 2026-12-01)
+# the evaluated v2 prompts are frozen: change behaviour with a new step, or bump PROMPT_VERSION and re-evaluate
+assert hashlib.sha256((s.DETECT_PROMPT + s.JUDGE_PROMPT).encode()).hexdigest() == "80face0e9b074a289597c12482ba97bd808f1d078133b58e9e534a32190ce87c", \
+    "v2 prompts are frozen (the report's numbers come from them): add a new step or bump PROMPT_VERSION"
+# no test item in any prompt, or it contaminates the evaluation and the storyboards (names from prototype/pipeline_runs/v2_*)
+ITEMS = ["Amershi", "Breznitz", "Chabris", "Cowan", "Horvitz", "Kim", "Liu", "Nielsen", "Norman", "Shneiderman", "Simons", "Turpin", "Vasconcelos"]
+for name, prompt in (("DETECT", s.DETECT_PROMPT), ("JUDGE", s.JUDGE_PROMPT), ("FRAME", s.FRAME_PROMPT)):
+    assert not [i for i in ITEMS if re.search(rf"\b{i}\b", prompt)], f"{name}_PROMPT names a test item"
+# the mock model tells prompts apart by their opening words, so each prompt must still start with one it knows
+mock = re.findall(r'p\.startswith\("(.+?)"\)', (pathlib.Path(__file__).parent / "web/scripts/mock-llm.py").read_text())
+for name, prompt in (("DETECT", s.DETECT_PROMPT), ("JUDGE", s.JUDGE_PROMPT), ("FRAME", s.FRAME_PROMPT)):
+    assert any(prompt.startswith(m) for m in mock), f"{name}_PROMPT's opening isn't routed by web/scripts/mock-llm.py: {mock}"
 print("ok")

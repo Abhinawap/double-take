@@ -7,7 +7,7 @@ import datetime, json, os, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 PROMPT_VERSION = "v2"  # v1 = spike prompts; v2 = the one tightening round. Frozen after the v2 evaluation.
-FRAME_VERSION = "f1"  # the claim-framing step after a DIFFERENT verdict; it never changes whether the warning fires
+FRAME_VERSION = "f2"  # f2: a reason only if both answers give one (f1 invented one for Breznitz). The claim-framing step after a DIFFERENT verdict; it never changes whether the warning fires
 BASE = os.environ.get("LLM_BASE_URL", "https://api.tokenfactory.nebius.com/v1").rstrip("/")
 MODEL = os.environ.get("LLM_MODEL", "openai/gpt-oss-120b")
 # Set explicitly for every call. OpenAI recommends 1.0/1.0 for gpt-oss (https://github.com/openai/gpt-oss);
@@ -61,7 +61,8 @@ Main claim of answer 2: {cb}
 
 Rewrite both main claims as one sentence each, from the same template, so that neither looks more complete or more certain:
 - start with the disputed fact, for example "The Apollo 11 landing happened in 1969, ..." and "The Apollo 11 landing happened in 1970, ...";
-- then give one short reason taken from that answer, adding nothing it doesn't say;
+- if both answers give a reason, add one short reason to each, taken from that answer; if either answer gives no reason, give no reason in either sentence, so that neither looks better argued;
+- never add a reason, detail or source that the answer doesn't state;
 - 25 words or fewer each, and within about 20% of each other's length.
 
 For each sentence, copy character for character the shortest word or phrase in it that differs from the other sentence (in the example, "1969" and "1970"). If no single word or phrase differs, use null for both.
