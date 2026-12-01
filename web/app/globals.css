@@ -65,6 +65,19 @@ body {
 }
 .blink { animation: blink 1s ease-in-out infinite; }
 
+/* Index drum: rows turn on a cylinder as you scroll (scroll-driven animation; flat list where unsupported). */
+.drum { perspective: 1400px; scroll-snap-type: y mandatory; scrollbar-width: none; }
+.drum::-webkit-scrollbar { display: none; } /* the loop jumps, so a scrollbar would mislead */
+.drum-item { scroll-snap-align: center; }
+@supports (animation-timeline: view()) {
+  .drum-item { animation: drum linear both; animation-timeline: view(); }
+}
+@keyframes drum {
+  0% { transform: rotateX(-50deg) scale(0.92); opacity: 0.1; color: var(--muted); }
+  50% { transform: none; opacity: 1; color: var(--ink); }
+  100% { transform: rotateX(50deg) scale(0.92); opacity: 0.1; color: var(--muted); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .blink { animation: blink 1s ease-in-out infinite !important; }
