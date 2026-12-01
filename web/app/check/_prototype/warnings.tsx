@@ -54,9 +54,9 @@ export function WarningA({ rec }: { rec: Rec }) {
           </div>
         ))}
       </div>
-      <p className="mt-5 border-t border-rule pt-4">Check which one matches your lecture slides or notes.</p>
+      <p className="mt-5 border-t border-rule pt-4">Compare the two claims with your lecture slides or notes.</p>
       {ASK_WHICH_MATCHED && <WhichMatched />}
-      <p className="mt-5 text-sm text-muted">{NEITHER}</p>
+      <p className="mt-5 text-sm text-muted">{NEITHER_A}</p>
     </section>
   );
 }
@@ -65,6 +65,8 @@ export function WarningA({ rec }: { rec: Rec }) {
 const ASK_WHICH_MATCHED = true;
 // First person, without "Check your notes or slides.": the check line under the claims replaces it
 const BANNER = HEADLINE.slice(0, HEADLINE.indexOf(".") + 1);
+// ADR-0002's sentence only: the check line above already sends them to their notes
+const NEITHER_A = NEITHER.slice(0, NEITHER.indexOf(".") + 1);
 
 /** The whole sentence, with only the differing term marked: heavier weight, underline and a tint, so it never relies on colour. */
 function Claim({ text, span }: { text: string; span?: string | null }) {
