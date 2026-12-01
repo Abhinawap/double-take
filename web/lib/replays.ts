@@ -32,7 +32,7 @@ export type Frame = {
   topic?: string;
   failure?: string;
 };
-export type Replay = { id: string; label: string; rec: Rec };
+export type Replay = { id: string; rec: Rec };
 
 const DIR = path.join(process.cwd(), "..", "replays");
 
@@ -41,9 +41,8 @@ export async function loadReplays(): Promise<Replay[]> {
   const files = (await readdir(DIR)).filter((f) => f.endsWith(".json")).sort();
   return Promise.all(
     files.map(async (f) => {
-      const stem = f.replace(/\.json$/, "");
-      const [id, ...rest] = stem.split(" ");
-      return { id, label: rest.join(" "), rec: JSON.parse(await readFile(path.join(DIR, f), "utf8")) };
+      const id = f.replace(/\.json$/, "").split(" ")[0];
+      return { id, rec: JSON.parse(await readFile(path.join(DIR, f), "utf8")) };
     }),
   );
 }

@@ -19,7 +19,7 @@ function useLive() {
     if (!q || step) return;
     const id = String(runs.length + 1);
     const pending: Rec = { question: q, model: "", temperature: 0, top_p: 0, prompt_version: "", date: "", outcome: "answer", answer: "", live: true };
-    setRuns((rs) => [...rs, { id, label: q, rec: pending }]);
+    setRuns((rs) => [...rs, { id, rec: pending }]);
     setSel(id);
     setError(null);
     setStep(STEPS[0]);
