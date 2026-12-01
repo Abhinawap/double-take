@@ -29,7 +29,7 @@ const Headline = () => (
 const Asked = ({ b }: { b: Branch }) => <span className="block text-sm"><span className="text-muted">{b.label}:</span> {b.q}</span>;
 const Full = ({ ans }: { ans: string }) => <Row title={<span className="text-sm">Full answer</span>}><Md>{ans}</Md></Row>;
 
-/** A: claims only, revised 2026-12-01. Two framed claims with the differing term marked, a named check line, full answers behind buttons. */
+/** A: claims only, revised 2026-12-01. Two framed claims with the differing term marked, the check line, full answers behind buttons. */
 export function WarningA({ rec }: { rec: Rec }) {
   const f = rec.frame;
   const framed = !!(f?.claim_asked && f.claim_neutral);
@@ -54,7 +54,7 @@ export function WarningA({ rec }: { rec: Rec }) {
           </div>
         ))}
       </div>
-      <p className="mt-5 border-t border-rule pt-4">Check which one matches your lecture slides or notes{f?.topic ? ` on ${f.topic}` : ""}.</p>
+      <p className="mt-5 border-t border-rule pt-4">Check which one matches your lecture slides or notes.</p>
       {ASK_WHICH_MATCHED && <WhichMatched />}
       <p className="mt-5 text-sm text-muted">{NEITHER}</p>
     </section>
@@ -63,7 +63,7 @@ export function WarningA({ rec }: { rec: Rec }) {
 
 /** Item 8 of the revision: one tap after the check line. false turns it off. */
 const ASK_WHICH_MATCHED = true;
-// First person, without "Check your notes or slides.": the named check line under the claims replaces it
+// First person, without "Check your notes or slides.": the check line under the claims replaces it
 const BANNER = HEADLINE.slice(0, HEADLINE.indexOf(".") + 1);
 
 /** The whole sentence, with only the differing term marked: heavier weight, underline and a tint, so it never relies on colour. */

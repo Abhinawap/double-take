@@ -46,10 +46,6 @@ _Avoid_: Alert, flag, cue, uncertainty message
 The sentence in an instability warning that tells the student to compare the two claims with their own lecture slides or notes.
 _Avoid_: Call to action, verification prompt
 
-**Topic**:
-The subject of the student's question, in words taken from the neutral version, that finishes the check line to say where to look in their notes. It names the subject, not the disputed point, and never leans toward either answer.
-_Avoid_: Course topic, lecture, subject area
-
 ### The signal
 
 **Unstable answer**:

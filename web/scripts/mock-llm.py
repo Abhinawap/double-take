@@ -16,7 +16,7 @@ class H(BaseHTTPRequestHandler):
         elif p.startswith("Two answers"):
             out = json.dumps({"claim_1": "Norman's model has five stages, mapping onto planning and monitoring.",
                               "claim_2": "Norman's model has seven stages, the minimum for the full action loop.",
-                              "span_1": "five", "span_2": "seven", "topic": "the stages of action"})
+                              "span_1": "five", "span_2": "seven"})
         elif "boom" in p:
             self.send_response(500); self.end_headers(); return
         else:

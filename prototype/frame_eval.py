@@ -1,15 +1,15 @@
 """Evaluation of the frame step (stability.frame) on the saved warnings in ../replays.
 
 Calls the frame step directly on each warning replay's stored neutral version, answers and judge claims, N times
-(default 3), so runs differ only in the step being judged. Prints what the reading checklist needs, then a count of
-dropped-topic reasons. Saves every frame record, keyed by replay and run number, to
-.scratch/web-prototype/frame_eval_runs.json (which ticket 04 copies from). Writes nothing to replays/.
+(default 3), so runs differ only in the step being judged. Prints what the reading checklist needs for the claims.
+Saves every frame record, keyed by replay and run number, to .scratch/web-prototype/frame_eval_runs_<FRAME_VERSION>.json
+(ticket 04 copies from the f3 file). Writes nothing to replays/.
 
 Run from A2/:  python3 prototype/frame_eval.py [N]
 Variables in web/.env.local (the key) fill in any not already set; the key is never printed or written.
 One evaluation of the two warnings at N=3 is 6 calls, up to 12 with retries.
 """
-import collections, json, os, pathlib, re, sys
+import collections, json, os, pathlib, sys
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -21,7 +21,7 @@ for line in (ENV.read_text().splitlines() if ENV.exists() else []):  # before im
 sys.path.insert(0, str(ROOT))
 import stability as s
 
-OUT = ROOT / ".scratch/web-prototype/frame_eval_runs.json"
+OUT = ROOT / f".scratch/web-prototype/frame_eval_runs_{s.FRAME_VERSION}.json"
 # Phrases that point at the answers rather than state a claim; the claims replace the answers, so the student never sees "answer 1".
 FILLER = ["according to the first answer", "according to the second answer", "according to answer", "according to the answer",
           "the first answer", "the second answer", "answer 1", "answer 2", "this answer", "the answer states", "it is claimed"]
@@ -38,7 +38,7 @@ def shown(fr):
 
 
 def report(fr, rec):
-    lines = [f"  topic: {fr['topic']!r}" if "topic" in fr else f"  topic_dropped: {fr['topic_dropped']}"]
+    lines = []
     if "failure" in fr:
         lines.append(f"  FAILURE: {fr['failure']}")
     c = shown(fr)
@@ -70,21 +70,14 @@ def main():
         try:
             return s.frame(r["neutral"], r["answer"], r["neutral_answer"], r["claim_asked"], r["claim_neutral"])
         except Exception as e:  # an HTTP error or timeout loses this run only, not the other paid calls
-            return {"version": s.FRAME_VERSION, "raw": [], "failure": f"call: {type(e).__name__}: {e}", "topic_dropped": "missing"}
+            return {"version": s.FRAME_VERSION, "raw": [], "failure": f"call: {type(e).__name__}: {e}"}
 
     with ThreadPoolExecutor(len(jobs)) as pool:
         frames = list(pool.map(run, jobs))
-    saved, reasons = collections.defaultdict(dict), collections.Counter()
+    saved = collections.defaultdict(dict)
     for (k, i), fr in zip(jobs, frames):
         saved[k][str(i)] = fr
-        if "topic" in fr:
-            reasons["(kept)"] += 1
-        elif "failure" in fr and shown(fr) is None:  # no parsed reply, so "missing" says nothing about the topic
-            reasons["(frame failed)"] += 1
-        else:
-            reasons[re.split("[:']", fr["topic_dropped"])[0].strip()] += 1
         print(f"\n## {k}, run {i}\n  neutral: {warns[k]['neutral']}\n" + "\n".join(report(fr, warns[k])))
-    print(f"\nTopic over {len(jobs)} runs: " + ", ".join(f"{r} {c}" for r, c in reasons.most_common()))
     OUT.write_text(json.dumps(saved, indent=2, ensure_ascii=False))
     print(f"Saved {OUT.relative_to(ROOT)}")
 
