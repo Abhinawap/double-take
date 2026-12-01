@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { BehindTheCheck, AskKey, Md, ModeNav, Progress, Row, Wordmark } from "@/components/shared";
 import { FAILED, HEADLINE, NEITHER, SCOPE } from "@/lib/copy";
 import type { Replay } from "@/lib/replays";
+import { copyCount, wrapShift } from "@/lib/drum";
 
 export type ViewProps = {
   runs: Replay[];
@@ -100,7 +101,7 @@ function IndexDrum({ runs, current, title, pick }: { runs: Replay[]; current: st
   const [at, setAt] = useState(current);
   // ponytail: the loop repeats the list (~200 rows, odd count, about ±10,000px of travel) and recentres on the
   // middle copy only once scrolling stops, so a jump never cancels momentum; fewer than 3 runs don't revolve
-  const k = runs.length < 3 ? 1 : Math.max(25, Math.ceil(200 / runs.length)) | 1;
+  const k = copyCount(runs.length);
   const m = Math.floor(k / 2); // the copy screen readers and Tab see
 
   useLayoutEffect(() => {
@@ -110,13 +111,9 @@ function IndexDrum({ runs, current, title, pick }: { runs: Replay[]; current: st
     el.focus({ preventScroll: true });
   }, [current, m]);
 
-  /** Jump whole sets (invisible: the copies are identical) when the centre is more than `slack` copies from the middle one. */
   const wrap = (slack: number) => {
-    const el = ref.current!;
-    if (k === 1) return;
-    const set = el.scrollHeight / k;
-    const n = Math.floor((el.scrollTop + el.clientHeight / 2) / set) - m;
-    if (Math.abs(n) > slack) el.scrollTop -= n * set;
+    const el = ref.current!, d = wrapShift(el, k, slack);
+    if (d) el.scrollTop -= d; // write only on a jump: assigning scrollTop can stop momentum
   };
   const centred = () => {
     const b = ref.current!.getBoundingClientRect();

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "check": "pnpm typecheck && node scripts/check-copy.mjs"
+    "test": "vitest run",
+    "check": "pnpm typecheck && node scripts/check-copy.mjs && pnpm test"
   },
   "dependencies": {
     "lucide-react": "^1.84.0",
@@ -24,7 +25,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.23.0"
 }
