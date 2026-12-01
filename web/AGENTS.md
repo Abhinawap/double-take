@@ -7,3 +7,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Checks and live testing
+
+- `pnpm check`: typecheck, plus a check that the fixed wording in `lib/copy.ts` matches `../app.py`. The pre-commit hook runs it.
+- Live mode without a key or API cost: `python3 scripts/mock-llm.py &` then `LLM_API_KEY=x LLM_BASE_URL=http://127.0.0.1:8765 pnpm dev`. A question containing "five" gets the warning, "boom" an API error, anything else a plain answer.
