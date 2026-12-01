@@ -1,0 +1,19 @@
+# Runs the same checks as the local pre-commit hook, on the committed tree.
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 test_stability.py
+      - if: hashFiles('web/package.json') != ''
+        uses: pnpm/action-setup@v4
+        with: { package_json_file: web/package.json }
+      - if: hashFiles('web/package.json') != ''
+        uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - if: hashFiles('web/package.json') != ''
+        run: pnpm --dir web install --frozen-lockfile && pnpm --dir web check
