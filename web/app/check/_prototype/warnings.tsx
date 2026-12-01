@@ -9,7 +9,6 @@ import type { Rec } from "@/lib/replays";
 import { HEADLINE, NEITHER } from "@/lib/copy";
 
 export type Branch = { label: string; q?: string; claim?: string; ans?: string };
-export const WARNINGS = { A: "Claims only (now)", B: "Columns, as briefed", C: "Claims, then answers" };
 
 /** Port of app.py's first_paragraph: the opening paragraph, keeping a leading heading with the paragraph under it. */
 function firstParagraph(text: string) {

@@ -80,7 +80,7 @@ function LiveStart({ ask, busy, hasKey }: { ask: (q: string) => void; busy: bool
             Start it with <code className="font-mono text-xs">LLM_API_KEY=… pnpm --dir web dev</code>, or use the saved runs.
           </p>
         )}
-        <form className="mt-3 flex items-center gap-2 border-y border-rule px-1 focus-within:bg-subtle" onSubmit={(e) => { e.preventDefault(); ask(String(new FormData(e.currentTarget).get("q"))); }}>
+        <form className="mt-3 flex items-center gap-2 border-y border-rule px-1 focus-within:bg-subtle" action={(data) => { ask(String(data.get("q"))); }}>
           <label htmlFor="live-q" className="text-muted text-base sm:text-xl">Ask:</label>
           <input id="live-q" name="q" autoFocus={hasKey} disabled={!hasKey} maxLength={500} placeholder="a factual course question" aria-describedby="live-eg"
             className="min-h-16 min-w-0 flex-1 bg-transparent text-base sm:text-xl focus-visible:outline-none placeholder:text-muted disabled:cursor-not-allowed" />
