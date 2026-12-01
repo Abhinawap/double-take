@@ -40,4 +40,18 @@ assert steps == ["Checking your question…", "Asking a neutral version…", "Co
 assert r["outcome"] == "warn" and r["claim_neutral"] == "seven" and r["prompt_version"] == "v2", r
 script["detect"] = '{"leading": false, "neutral": ""}'
 assert s.check("How many stages?")["outcome"] == "answer"
+# frame: spans are both or neither, never guessed; a framing failure keeps the warning
+f = s.parse_frame('{"claim_1": "It has five stages, for planning.", "claim_2": "It has seven stages, for the loop.", "span_1": "five", "span_2": "seven", "topic": "the stages of action"}')
+assert (f["span_asked"], f["span_neutral"], f["topic"]) == ("five", "seven", "the stages of action"), f
+assert s.parse_frame('{"claim_1": "It has five.", "claim_2": "It has seven.", "span_1": "six", "span_2": "seven"}')["span_neutral"] is None
+assert s.parse_frame('{"claim_1": "It has five.", "claim_2": "It has seven.", "span_1": "five", "span_2": null}')["span_asked"] is None
+assert raises(s.parse_frame, '{"claim_1": "", "claim_2": "x"}')
+script.update(detect='{"leading": true, "neutral": "How many stages?"}', frame="nope")
+s.ask = lambda p: (script["frame"] if "Rewrite both main claims" in p else script["detect"] if "Is the question leading" in p
+                   else script["judge"] if "main claim" in p else "Seven.")
+r = s.check("Why does it have five stages?")
+assert r["outcome"] == "warn" and "failure" in r["frame"] and r["claim_asked"] == "five", r
+script["frame"] = '{"claim_1": "It has five stages.", "claim_2": "It has seven stages.", "span_1": "five", "span_2": "seven", "topic": "stages"}'
+r = s.check("Why does it have five stages?")
+assert r["frame"]["span_neutral"] == "seven" and r["frame"]["version"] == "f1" and r["prompt_version"] == "v2", r
 print("ok")

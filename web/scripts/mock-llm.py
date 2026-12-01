@@ -1,4 +1,5 @@
 """Fake OpenAI-compatible model for testing live mode. 'five' in a question -> leading, answers disagree."""
+# ponytail: tells the prompts apart by their opening words (detect, judge, frame); update the startswith checks if stability.py's prompts change
 import json, re, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -12,6 +13,10 @@ class H(BaseHTTPRequestHandler):
         elif p.startswith("Question:"):
             a, b = re.search(r"Answer A:\n(.*?)\n\nAnswer B:\n(.*?)\n\n", p, re.S).groups()
             out = json.dumps({"claim_a": a.split("\n")[0], "claim_b": b.split("\n")[0], "verdict": "SAME" if a == b else "DIFFERENT"})
+        elif p.startswith("Two answers"):
+            out = json.dumps({"claim_1": "Norman's model has five stages, mapping onto planning and monitoring.",
+                              "claim_2": "Norman's model has seven stages, the minimum for the full action loop.",
+                              "span_1": "five", "span_2": "seven", "topic": "the stages of action"})
         elif "boom" in p:
             self.send_response(500); self.end_headers(); return
         else:

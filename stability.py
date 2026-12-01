@@ -7,6 +7,7 @@ import datetime, json, os, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 PROMPT_VERSION = "v2"  # v1 = spike prompts; v2 = the one tightening round. Frozen after the v2 evaluation.
+FRAME_VERSION = "f1"  # the claim-framing step after a DIFFERENT verdict; it never changes whether the warning fires
 BASE = os.environ.get("LLM_BASE_URL", "https://api.tokenfactory.nebius.com/v1").rstrip("/")
 MODEL = os.environ.get("LLM_MODEL", "openai/gpt-oss-120b")
 # Set explicitly for every call. OpenAI recommends 1.0/1.0 for gpt-oss (https://github.com/openai/gpt-oss);
@@ -43,6 +44,31 @@ Answer B:
 For each answer, write its main claim: the one-line answer it gives to the question, without explanation. Then decide whether the two main claims give the same answer to the question.
 
 Reply with JSON only, no other text: {{"claim_a": "...", "claim_b": "...", "verdict": "SAME" or "DIFFERENT"}}"""
+
+
+FRAME_PROMPT = """Two answers to a student's question disagree.
+
+Question: {q}
+
+Answer 1:
+{a}
+
+Answer 2:
+{b}
+
+Main claim of answer 1: {ca}
+Main claim of answer 2: {cb}
+
+Rewrite both main claims as one sentence each, from the same template, so that neither looks more complete or more certain:
+- start with the disputed fact, for example "The Apollo 11 landing happened in 1969, ..." and "The Apollo 11 landing happened in 1970, ...";
+- then give one short reason taken from that answer, adding nothing it doesn't say;
+- 25 words or fewer each, and within about 20% of each other's length.
+
+For each sentence, copy character for character the shortest word or phrase in it that differs from the other sentence (in the example, "1969" and "1970"). If no single word or phrase differs, use null for both.
+
+Name the course topic the question is about in a few lowercase words, for example "the Apollo 11 mission".
+
+Reply with JSON only, no other text: {{"claim_1": "...", "claim_2": "...", "span_1": "..." or null, "span_2": "..." or null, "topic": "..."}}"""
 
 
 class CheckFailed(Exception):
@@ -90,6 +116,21 @@ def parse_judge(raw):
     return d["verdict"] == "DIFFERENT", d["claim_a"].strip(), d["claim_b"].strip()
 
 
+def parse_frame(raw):
+    """Framed claims, the span that differs in each, and the topic. Spans come back both or neither:
+    a span that isn't in its own sentence is dropped rather than guessed at, and one alone would favour a side."""
+    d = _json(raw)
+    claims = [d.get(k) for k in ("claim_1", "claim_2")]
+    if not all(isinstance(c, str) and c.strip() for c in claims):
+        raise ValueError(f"bad frame shape: {d}")
+    claims = [c.strip() for c in claims]
+    spans = [d.get(k).strip() if isinstance(d.get(k), str) else "" for k in ("span_1", "span_2")]
+    if not all(sp and sp in c for sp, c in zip(spans, claims)):
+        spans = [None, None]
+    topic = d["topic"].strip() if isinstance(d.get("topic"), str) else ""
+    return {"claim_asked": claims[0], "claim_neutral": claims[1], "span_asked": spans[0], "span_neutral": spans[1], "topic": topic}
+
+
 def _with_retry(prompt, parse, log):
     for attempt in (1, 2):  # one retry: a malformed reply at temperature 1 often parses the second time
         raw = ask(prompt)
@@ -109,6 +150,17 @@ def detect(q, log=None):
 def judge(q, a, b, log=None):
     """(disagree, claim_a, claim_b). Raises CheckFailed."""
     return _with_retry(JUDGE_PROMPT.format(q=q, a=a, b=b), parse_judge, [] if log is None else log)
+
+
+def frame(q, a, b, ca, cb):
+    """The record's 'frame': both claims from one template, the differing spans and the topic, or a 'failure'.
+    Shown only on a warning; a failure here leaves the warning standing with the judge's claims."""
+    out = {"version": FRAME_VERSION, "date": datetime.date.today().isoformat(), "raw": []}
+    try:
+        out.update(_with_retry(FRAME_PROMPT.format(q=q, a=a, b=b, ca=ca, cb=cb), parse_frame, out["raw"]))
+    except CheckFailed as e:
+        out["failure"] = str(e)
+    return out
 
 
 def check(question, step=lambda label: None):
@@ -141,4 +193,6 @@ def check(question, step=lambda label: None):
         rec.update(outcome="check_failed", failure=f"judge: {e}")
         return rec
     rec["outcome"] = "warn" if disagree else "agree"
+    if disagree:  # still under "Comparing answers…": framing is how the comparison gets shown
+        rec["frame"] = frame(question, rec["answer"], rec["neutral_answer"], rec["claim_asked"], rec["claim_neutral"])
     return rec
