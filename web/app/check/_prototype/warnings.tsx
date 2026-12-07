@@ -41,9 +41,9 @@ export function WarningA({ rec }: { rec: Rec }) {
   ];
   return (
     <section aria-label="Instability warning">
-      <p className="flex items-start gap-3 border-t-2 border-signal pt-4 text-lg leading-snug">
-        <span aria-hidden className="mt-2 size-2.5 shrink-0 rounded-full bg-signal" />{BANNER}
-      </p>
+      <h2 className="flex items-start gap-3 border-t-2 border-signal pt-4 text-2xl font-medium leading-snug tracking-tight text-balance">
+        <span aria-hidden className="mt-3 size-2.5 shrink-0 rounded-full bg-signal" />{BANNER}
+      </h2>
       <div className="mt-5 space-y-5">
         {answers.map((x) => (
           <div key={x.n}>
