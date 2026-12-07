@@ -18,6 +18,7 @@ export function PrototypeSwitcher({ variants }: { variants: Record<string, strin
   };
 
   useEffect(() => {
+    if (process.env.NODE_ENV === "production") return; // the keys must not swap the warning on the deployed site
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t.closest("input, textarea, select, [contenteditable]")) return;
