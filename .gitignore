@@ -9,3 +9,7 @@ CLAUDE.md
 # python
 __pycache__/
 .venv/
+
+# impeccable runtime files
+.impeccable/critique/
+.impeccable/hook.cache.json
