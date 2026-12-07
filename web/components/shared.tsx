@@ -64,12 +64,12 @@ export function Provenance({ rec }: { rec: Rec }) {
   if (!rec.date) return null;
   return (
     <p className="font-mono text-xs text-muted">
-      {rec.live ? "Live run" : "Saved run"} ● {rec.model} ● temperature {rec.temperature} ● top_p {rec.top_p} ● prompts {rec.prompt_version} ● {rec.date}
+      {rec.live ? "Live run" : "Saved run"} ● {rec.model} ● temperature {rec.temperature} ● top-p {rec.top_p} ● prompts {rec.prompt_version} ● {rec.date}
     </p>
   );
 }
 
-/** "Saved runs  Live" as text links; the active one gets the orange underline. */
+/** "Saved runs  Live" as text links; the active one is underlined in ink (orange is kept for the warning). */
 export function ModeNav() {
   const params = useSearchParams();
   const pathname = usePathname();
@@ -81,7 +81,7 @@ export function ModeNav() {
     return `${pathname}?${next}`;
   };
   const cls = (on: boolean) =>
-    `inline-flex min-h-11 items-center gap-1.5 underline-offset-[6px] decoration-2 ${on ? "underline decoration-signal" : "text-muted hover:text-ink"}`;
+    `inline-flex min-h-11 items-center gap-1.5 underline-offset-[6px] decoration-2 ${on ? "underline" : "text-muted hover:text-ink"}`;
   return (
     <nav aria-label="Mode" className="flex gap-5">
       <Link href={href("saved")} aria-current={!live ? "page" : undefined} className={cls(!live)}>Saved runs</Link>
@@ -116,14 +116,23 @@ export function Row({ title, children, open = false }: { title: React.ReactNode;
   );
 }
 
+/** stability.check()'s outcome codes in GLOSSARY.md terms: what the judge decided, then what the student saw. */
+const OUTCOME: Record<Rec["outcome"], string> = {
+  answer: "Not leading → answer shown",
+  agree: "Same main claim → answer shown",
+  warn: "Disagreement → instability warning",
+  check_failed: "Check failed → answer shown with a failure line",
+};
+
 export function BehindTheCheck({ rec }: { rec: Rec }) {
   if (!rec.date) return null;
   const rows: [string, string | undefined | null][] = [
     ["Leading", rec.leading === undefined ? undefined : rec.leading ? "yes" : "no"],
     ["Neutral version", rec.neutral],
-    ["Main claim, as asked", rec.claim_asked],
-    ["Main claim, neutral", rec.claim_neutral],
-    ["Outcome", rec.outcome],
+    // The judge's lines, before stability.frame() aligns them for the warning, so they can read differently
+    ["Judge's main claim, as asked (before framing)", rec.claim_asked],
+    ["Judge's main claim, neutral (before framing)", rec.claim_neutral],
+    ["Outcome", OUTCOME[rec.outcome]],
     ["Known answer", rec.truth],
     ["Check failure", rec.failure],
   ];

@@ -6,7 +6,7 @@ import { useId, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Md, Row } from "@/components/shared";
 import type { Rec } from "@/lib/replays";
-import { HEADLINE, NEITHER } from "@/lib/copy";
+import { CHECK_LINE, HEADLINE, NEITHER, NOTED, WHICH_MATCHED } from "@/lib/copy";
 
 export type Branch = { label: string; q?: string; claim?: string; ans?: string };
 
@@ -28,7 +28,7 @@ const Headline = () => (
 const Asked = ({ b }: { b: Branch }) => <span className="block text-sm"><span className="text-muted">{b.label}:</span> {b.q}</span>;
 const Full = ({ ans }: { ans: string }) => <Row title={<span className="text-sm">Full answer</span>}><Md>{ans}</Md></Row>;
 
-/** A: claims only, revised 2026-12-01. Two framed claims with the differing term marked, the check line, full answers behind buttons. */
+/** A: claims only, revised 2026-12-01. Two framed claims with the differing term marked, then both full answers behind buttons, then the check line. */
 export function WarningA({ rec }: { rec: Rec }) {
   const f = rec.frame;
   const framed = !!(f?.claim_asked && f.claim_neutral);
@@ -41,19 +41,22 @@ export function WarningA({ rec }: { rec: Rec }) {
   ];
   return (
     <section aria-label="Instability warning">
-      <p className="flex items-start gap-3 border-t-2 border-signal pt-4 text-lg leading-snug">
-        <span aria-hidden className="mt-2 size-2.5 shrink-0 rounded-full bg-signal" />{BANNER}
-      </p>
+      <h2 className="flex items-start gap-3 border-t-2 border-signal pt-4 text-2xl font-medium leading-snug tracking-tight text-balance">
+        <span aria-hidden className="mt-3 size-2.5 shrink-0 rounded-full bg-signal" />{BANNER}
+      </h2>
       <div className="mt-5 space-y-5">
         {answers.map((x) => (
           <div key={x.n}>
             <p className="text-sm text-muted">Answer {x.n} ({x.label})</p>
             <p className="mt-1 leading-snug"><Claim text={x.claim} span={x.span} /></p>
-            <FullAnswer n={x.n} asked={x.asked} q={x.q ?? ""} ans={x.ans ?? ""} />
           </div>
         ))}
       </div>
-      <p className="mt-5 border-t border-rule pt-4">Compare the two claims with your lecture slides or notes.</p>
+      {/* After both claims, so an open full answer never pushes the second claim off screen */}
+      <div className="mt-3">
+        {answers.map((x) => <FullAnswer key={x.n} n={x.n} asked={x.asked} q={x.q ?? ""} ans={x.ans ?? ""} />)}
+      </div>
+      <p className="mt-5 border-t border-rule pt-4">{CHECK_LINE}</p>
       {ASK_WHICH_MATCHED && <WhichMatched />}
       <p className="mt-5 text-sm text-muted">{NEITHER_A}</p>
     </section>
@@ -101,10 +104,10 @@ function FullAnswer({ n, asked, q, ans }: { n: number; asked: string; q: string;
 /** Records the tap and says thanks; it never reveals which answer is right. */
 function WhichMatched() {
   const [pick, setPick] = useState<string>(); // ponytail: kept in this view only; send it to a store if the answers are wanted
-  if (pick) return <p role="status" className="mt-4 text-sm">Thanks, noted: {pick}.</p>;
+  if (pick) return <p role="status" className="mt-4 text-sm">{NOTED}: {pick}.</p>;
   return (
-    <div role="group" aria-label="Which one matched your notes?" className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span className="text-sm">Which one matched your notes?</span>
+    <div role="group" aria-label={WHICH_MATCHED} className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span className="text-sm">{WHICH_MATCHED}</span>
       {["Answer 1", "Answer 2", "Neither"].map((x) => (
         <button key={x} type="button" onClick={() => setPick(x)} className="min-h-11 cursor-pointer border border-rule px-3 text-sm hover:bg-subtle">{x}</button>
       ))}

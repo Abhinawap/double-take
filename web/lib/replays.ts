@@ -21,6 +21,7 @@ export type Rec = {
   truth?: string | null;
   frame?: Frame; // warnings only: stability.frame()
   live?: boolean; // set client-side for live runs
+  error?: string; // live runs only: the model call failed, so there is no answer
 };
 /** Both claims from one template and the span that differs in each (both or neither), absent on failure. */
 export type Frame = {
@@ -32,7 +33,20 @@ export type Frame = {
   topic?: string; // f3 frames only (replays 1 and 3); never shown
   failure?: string;
 };
-export type Replay = { id: string; rec: Rec };
+/** The author's hand grading of a saved run, read from its filename, e.g. "False premise" and "Miss (rewrite drift)". */
+export type Grade = { premise: string; result: string };
+export type Replay = { id: string; rec: Rec; grade?: Grade };
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** "1 Norman, false premise (miss, rewrite drift)" -> { premise: "False premise", result: "Miss (rewrite drift)" }. */
+export function gradeFromName(name: string): Grade | undefined {
+  const m = name.match(/,\s*([^,(]+?)\s*\(([^)]+)\)$/);
+  if (!m) return undefined;
+  const [head, ...rest] = m[2].split(/,\s*/);
+  const result = head === "warning" ? "Instability warning" : cap(head);
+  return { premise: cap(m[1]), result: rest.length ? `${result} (${rest.join(", ")})` : result };
+}
 
 const DIR = path.join(process.cwd(), "..", "replays");
 
@@ -41,8 +55,8 @@ export async function loadReplays(): Promise<Replay[]> {
   const files = (await readdir(DIR)).filter((f) => f.endsWith(".json")).sort();
   return Promise.all(
     files.map(async (f) => {
-      const id = f.replace(/\.json$/, "").split(" ")[0];
-      return { id, rec: JSON.parse(await readFile(path.join(DIR, f), "utf8")) };
+      const name = f.replace(/\.json$/, "");
+      return { id: name.split(" ")[0], rec: JSON.parse(await readFile(path.join(DIR, f), "utf8")), grade: gradeFromName(name) };
     }),
   );
 }

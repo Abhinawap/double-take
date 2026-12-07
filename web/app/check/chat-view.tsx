@@ -1,9 +1,9 @@
 "use client";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // The chat thread (variant B, chosen 2026-11-30), styled after Das Programm: hairline rows, + / − to open,
 // and an Index of all runs (after their archive's Index mode) that revolves like a drum as you scroll.
-import { BehindTheCheck, AskKey, Md, ModeNav, Progress, Wordmark } from "@/components/shared";
-import { FAILED, SCOPE } from "@/lib/copy";
+import { BehindTheCheck, AskKey, Md, ModeNav, Progress, Row, Wordmark } from "@/components/shared";
+import { CALL_FAILED, FAILED, SAVED_ONLY, SCOPE, TRY_AGAIN } from "@/lib/copy";
 import type { Replay } from "@/lib/replays";
 import { copyCount, wrapShift } from "@/lib/drum";
 import { useSearchParams } from "next/navigation";
@@ -16,20 +16,28 @@ export type ViewProps = {
   r: Replay;
   setRun: (id: string) => void;
   step: string | null;
-  ask?: (q: string) => void; // present in live mode
+  ask?: (q: string, retryId?: string) => void; // present in live mode
   busy?: boolean;
+  hasKey?: boolean; // saved mode: whether Live can run on this server
 };
 
-export function ChatView({ runs, r, setRun, step, ask, busy }: ViewProps) {
+export function ChatView({ runs, r, setRun, step, ask, busy, hasKey }: ViewProps) {
   const { rec } = r;
   const [index, setIndex] = useState(false);
+  // When the Index closes (pick, Esc or the button), focus returns to the Index button instead of falling to <body>
+  const indexBtn = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !index) indexBtn.current?.focus();
+    wasOpen.current = index;
+  }, [index]);
   return (
     <div className={`flex flex-col ${index ? "h-dvh" : "min-h-dvh"}`}>
       <header className="sticky top-0 z-10 border-b border-rule bg-bg">
         <div className="flex items-center justify-between gap-4 px-4 sm:px-6">
           <Wordmark className="text-lg" />
           <div className="flex items-center gap-5">
-            <button onClick={() => setIndex(!index)} aria-expanded={index} aria-controls="run-index"
+            <button ref={indexBtn} onClick={() => setIndex(!index)} aria-expanded={index} aria-controls="run-index"
               className={`min-h-11 cursor-pointer underline-offset-[6px] decoration-2 ${index ? "underline" : "text-muted hover:text-ink"}`}>
               Index
             </button>
@@ -39,22 +47,25 @@ export function ChatView({ runs, r, setRun, step, ask, busy }: ViewProps) {
       </header>
 
       {index ? (
-        <IndexDrum runs={runs} current={r.id} title={ask ? "Your questions" : "Saved runs"} pick={(id) => { setRun(id); setIndex(false); }} />
+        <IndexDrum runs={runs} current={r.id} title={ask ? "Your questions" : "Saved runs"} pick={(id) => { setRun(id); setIndex(false); }} close={() => setIndex(false)} />
       ) : (
       <main key={r.id} className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 space-y-8">
+        <h1 className="sr-only">{ask ? `Your question ${r.id}` : `Saved run ${r.id} of ${runs.length}`}</h1>
         <div className="flex justify-end">
-          <p className="max-w-[85%] bg-subtle px-4 py-3">{rec.question}</p>
+          <p className="max-w-[85%] bg-subtle px-4 py-3"><span className="sr-only">You asked: </span>{rec.question}</p>
         </div>
 
-        <Reply r={r} step={step} />
+        {!rec.live && !step && <EvaluatorStrip r={r} />}
 
-        <div className="border-t border-rule"><BehindTheCheck rec={rec} /></div>
+        <div role="region" aria-label="Reply"><Reply r={r} step={step} ask={ask} busy={busy} /></div>
+
+        {rec.date && !step && <div className="border-t border-rule"><BehindTheCheck rec={rec} /></div>}
       </main>
       )}
 
       <footer className="sticky bottom-0 border-t border-rule bg-bg">
         <div className="mx-auto max-w-2xl px-4">
-          <AskBar ask={ask} busy={busy} />
+          <AskBar ask={ask} busy={busy} hasKey={hasKey} />
           <p className="py-3 text-xs text-muted">{SCOPE}</p>
         </div>
       </footer>
@@ -62,8 +73,23 @@ export function ChatView({ runs, r, setRun, step, ask, busy }: ViewProps) {
   );
 }
 
-/** The model's reply: progress while it runs, the instability warning, or the plain answer. */
-function Reply({ r, step }: { r: Replay; step: string | null }) {
+const JUDGE: Record<string, string> = { agree: "same main claim", warn: "different main claims", check_failed: "check failed" };
+
+/** Saved runs only: what the check did and how the run was graded, for the marker. A student never sees this line. */
+function EvaluatorStrip({ r }: { r: Replay }) {
+  const { rec, grade } = r;
+  const parts = rec.leading
+    ? ["Leading: yes", `Judge: ${JUDGE[rec.outcome] ?? rec.outcome}`, rec.truth && `Known answer: ${rec.truth.replace(/\.$/, "")}`, grade && `Graded: ${grade.result}`]
+    : ["Leading: no", "answered directly"];
+  return (
+    <p className="border-b border-soft pb-3 text-sm text-muted">
+      {parts.filter(Boolean).join(" · ")} <span className="whitespace-nowrap">(not shown to a student)</span>
+    </p>
+  );
+}
+
+/** The model's reply: progress while it runs, a failed call, the instability warning, or the plain answer. */
+function Reply({ r, step, ask, busy }: { r: Replay; step: string | null; ask?: ViewProps["ask"]; busy?: boolean }) {
   const { rec } = r;
   const Other = ({ B: WarningB, C: WarningC } as Record<string, typeof WarningB>)[useSearchParams().get("variant") ?? "A"]; // PROTOTYPE
   const branches = [
@@ -71,6 +97,20 @@ function Reply({ r, step }: { r: Replay; step: string | null }) {
     { label: "Asked neutrally", q: rec.neutral, claim: rec.claim_neutral, ans: rec.neutral_answer },
   ];
   if (step) return <Progress label={step} live={rec.live} />;
+  if (rec.error) {
+    return (
+      <section role="alert" className="space-y-2 border-t-2 border-signal pt-3">
+        <p className="text-signal-ink">{CALL_FAILED}</p>
+        {ask && (
+          <button onClick={() => ask(rec.question, r.id)} disabled={busy}
+            className="min-h-11 underline underline-offset-4 cursor-pointer disabled:cursor-not-allowed disabled:text-muted">{TRY_AGAIN}</button>
+        )}
+        <Row title={<span className="text-sm text-muted">Error details</span>}>
+          <p className="font-mono text-xs text-muted break-words">{rec.error}</p>
+        </Row>
+      </section>
+    );
+  }
   if (rec.outcome === "warn") {
     return <>{Other ? <Other branches={branches} /> : <WarningA rec={rec} />}<PrototypeSwitcher variants={WARNINGS} /></>;
   }
@@ -83,13 +123,13 @@ function Reply({ r, step }: { r: Replay; step: string | null }) {
 }
 
 /** The question box. The form's action runs on the client (no page reload, so no preventDefault) and React clears the field after it. */
-function AskBar({ ask, busy }: { ask?: (q: string) => void; busy?: boolean }) {
+function AskBar({ ask, busy, hasKey }: { ask?: (q: string) => void; busy?: boolean; hasKey?: boolean }) {
   return (
     <form action={(data) => { ask?.(String(data.get("q"))); }}
       className="flex items-center gap-2 border-b border-rule px-1 focus-within:bg-subtle">
       <label htmlFor="ask" className="text-muted">Ask:</label>
       <input id="ask" name="q" disabled={!ask} maxLength={500}
-        placeholder={ask ? "a factual course question" : "switch to Live to ask your own"}
+        placeholder={ask ? "a factual course question" : hasKey ? "switch to Live to ask your own" : SAVED_ONLY}
         className="min-h-12 min-w-0 flex-1 bg-transparent text-base focus-visible:outline-none placeholder:text-muted disabled:cursor-not-allowed" />
       <AskKey disabled={!ask || busy} />
     </form>
@@ -97,7 +137,7 @@ function AskBar({ ask, busy }: { ask?: (q: string) => void; busy?: boolean }) {
 }
 
 /** Every run on a revolving drum: scroll (or arrow keys) to turn it, it wraps around, Enter or click opens one. */
-function IndexDrum({ runs, current, title, pick }: { runs: Replay[]; current: string; title: string; pick: (id: string) => void }) {
+function IndexDrum({ runs, current, title, pick, close }: { runs: Replay[]; current: string; title: string; pick: (id: string) => void; close: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const raf = useRef(0);
   const idle = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -107,11 +147,15 @@ function IndexDrum({ runs, current, title, pick }: { runs: Replay[]; current: st
   const k = copyCount(runs.length);
   const m = Math.floor(k / 2); // the copy screen readers and Tab see
 
-  useLayoutEffect(() => {
+  /** Centres a run's row in the middle copy. */
+  const centre = (id: string, behavior: ScrollBehavior) => {
     const el = ref.current!;
-    const it = el.querySelector<HTMLElement>(`[data-copy="${m}"][data-id="${current}"]`);
-    if (it) el.scrollTop = it.offsetTop - (el.clientHeight - it.offsetHeight) / 2;
-    el.focus({ preventScroll: true });
+    const it = el.querySelector<HTMLElement>(`[data-copy="${m}"][data-id="${id}"]`);
+    if (it) el.scrollTo({ top: it.offsetTop - (el.clientHeight - it.offsetHeight) / 2, behavior });
+  };
+  useLayoutEffect(() => {
+    centre(current, "instant");
+    ref.current!.focus({ preventScroll: true });
   }, [current, m]);
 
   const wrap = (slack: number) => {
@@ -152,9 +196,11 @@ function IndexDrum({ runs, current, title, pick }: { runs: Replay[]; current: st
       </div>
       {/* A listbox: focus stays on the drum and the centred run is its active option, which screen readers announce as it turns. */}
       <div ref={ref} onScroll={onScroll} tabIndex={0} role="listbox" aria-activedescendant={`run-opt-${at}`}
-        aria-label={`${title}. Scroll or use the arrow keys to turn, Enter to open.`}
+        aria-label={`${title}. Scroll or use the arrow keys to turn, Enter to open, Escape to close.`}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); turn(e.key === "ArrowDown" ? 1 : -1); }
+          if (e.key === "Home" || e.key === "End") { e.preventDefault(); clearTimeout(idle.current); wrap(0); centre(runs[e.key === "Home" ? 0 : runs.length - 1].id, "smooth"); }
+          if (e.key === "Escape") close();
           if (e.key === "Enter" && e.target === e.currentTarget) { const id = centred(); if (id) pick(id); }
         }}
         className="drum h-full overflow-y-auto focus-visible:outline-none">
@@ -168,6 +214,7 @@ function IndexDrum({ runs, current, title, pick }: { runs: Replay[]; current: st
             {i === 0 && <span aria-hidden className="absolute left-0 top-0 h-0.5 w-10 bg-ink sm:w-12" />}{/* start of the list: a rule on the side */}
             <span className={`absolute left-4 top-1/2 -translate-y-1/2 font-mono text-xs sm:left-6 ${i === 0 ? "text-ink" : "text-muted"}`}>{pad(i + 1)}</span>
             <span className="line-clamp-2 max-w-3xl text-lg leading-snug tracking-tight sm:text-2xl">{x.rec.question}</span>
+            {x.grade && <span className="mt-1 text-sm">{x.grade.premise} · {x.grade.result}</span>}
           </button>
         )))}
         {k === 1 && <div className="h-[calc(50%-3.5rem)]" />}
