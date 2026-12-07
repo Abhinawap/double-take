@@ -2,9 +2,9 @@
 
 A study-assistant feature that warns you when the AI's answer changes with how you word the question.
 
-README prose: 1506 words, not counting code, commands and links.
+README prose: 1510 words, not counting code, commands and links.
 
-This is the `prototype/ui` branch, with a Next.js front end. The version handed in for IIS Assignment 2 is tag [`a2-submission`](https://github.com/Abhinawap/double-take/tree/a2-submission) (14e67ed), with the Streamlit app.
+The Next.js front end was merged into `main` after the report was handed in. The version handed in for IIS Assignment 2 is tag [`a2-submission`](https://github.com/Abhinawap/double-take/tree/a2-submission) (14e67ed), with the Streamlit app.
 
 ![The web prototype replaying saved runs: the landing page, the Norman warning, then the run index](docs/img/demo.gif)
 
