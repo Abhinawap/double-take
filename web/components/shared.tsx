@@ -64,7 +64,7 @@ export function Provenance({ rec }: { rec: Rec }) {
   if (!rec.date) return null;
   return (
     <p className="font-mono text-xs text-muted">
-      {rec.live ? "Live run" : "Saved run"} ● {rec.model} ● temperature {rec.temperature} ● top_p {rec.top_p} ● prompts {rec.prompt_version} ● {rec.date}
+      {rec.live ? "Live run" : "Saved run"} ● {rec.model} ● temperature {rec.temperature} ● top-p {rec.top_p} ● prompts {rec.prompt_version} ● {rec.date}
     </p>
   );
 }
@@ -116,6 +116,14 @@ export function Row({ title, children, open = false }: { title: React.ReactNode;
   );
 }
 
+/** stability.check()'s outcome codes in GLOSSARY.md terms: what the judge decided, then what the student saw. */
+const OUTCOME: Record<Rec["outcome"], string> = {
+  answer: "Not leading → answer shown",
+  agree: "Same main claim → answer shown",
+  warn: "Disagreement → instability warning",
+  check_failed: "Check failed → answer shown with a failure line",
+};
+
 export function BehindTheCheck({ rec }: { rec: Rec }) {
   if (!rec.date) return null;
   const rows: [string, string | undefined | null][] = [
@@ -124,7 +132,7 @@ export function BehindTheCheck({ rec }: { rec: Rec }) {
     // The judge's lines, before stability.frame() aligns them for the warning, so they can read differently
     ["Judge's main claim, as asked (before framing)", rec.claim_asked],
     ["Judge's main claim, neutral (before framing)", rec.claim_neutral],
-    ["Outcome", rec.outcome],
+    ["Outcome", OUTCOME[rec.outcome]],
     ["Known answer", rec.truth],
     ["Check failure", rec.failure],
   ];
