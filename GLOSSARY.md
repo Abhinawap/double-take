@@ -46,6 +46,24 @@ _Avoid_: Alert, flag, cue, uncertainty message
 The sentence in an instability warning that tells the student to compare the two claims with their own lecture slides or notes.
 _Avoid_: Call to action, verification prompt
 
+**Failed check**:
+A stability check whose detection or judge output stayed unusable, so the answer is shown with a note above it instead of being compared.
+_Avoid_: Error, failed call
+
+**Failed call**:
+A model call that did not return, so no answer is shown and the student can try again.
+_Avoid_: Failed check, check failure
+
+### Runs
+
+**Saved run**:
+A stability check recorded from the shipped code, with its question, both answers and the judge's verdict, shown again without a model call.
+_Avoid_: Replay, recording, example
+
+**Live run**:
+A question a student asks in the prototype that goes through the stability check as they wait, kept only until the tab closes.
+_Avoid_: Live mode run, session
+
 ### The signal
 
 **Unstable answer**:

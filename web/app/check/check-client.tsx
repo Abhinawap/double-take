@@ -1,15 +1,20 @@
 "use client";
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AskKey, ModeNav, Wordmark, useReplayProgress } from "@/components/shared";
+import { AskKey, ModeNav, SiteHeader } from "@/components/shared";
+import { useSimulatedProgress } from "./progress";
 import Link from "next/link";
 import { LEADING_HINT, LIVE_NEEDS_KEY, SAVED_ONLY, SCOPE, STEPS } from "@/lib/copy";
-import type { Rec, Replay } from "@/lib/replays";
+import type { Rec, SavedRun } from "@/lib/saved-runs";
+import { streamCheck } from "@/lib/stream-check";
 import { ChatView } from "./chat-view";
+
+/** A live run: pending until it has a record or a failed call (`error`). */
+type LiveRun = { id: string; question: string; rec?: Rec; error?: string };
 
 /** Live runs: in memory for this tab only (no persistence, by design for a prototype). */
 function useLive() {
-  const [runs, setRuns] = useState<Replay[]>([]);
+  const [runs, setRuns] = useState<LiveRun[]>([]);
   const [sel, setSel] = useState<string>();
   const [step, setStep] = useState<string | null>(null);
 
@@ -18,33 +23,19 @@ function useLive() {
     const q = question.trim();
     if (!q || step) return;
     const id = retryId ?? String(runs.length + 1);
-    const pending: Rec = { question: q, model: "", temperature: 0, top_p: 0, prompt_version: "", date: "", outcome: "answer", answer: "", live: true };
-    setRuns((rs) => (retryId ? rs.map((x) => (x.id === id ? { id, rec: pending } : x)) : [...rs, { id, rec: pending }]));
+    const pending: LiveRun = { id, question: q };
+    setRuns((rs) => (retryId ? rs.map((x) => (x.id === id ? pending : x)) : [...rs, pending]));
     setSel(id);
     setStep(STEPS[0]);
     try {
       const res = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error ?? `HTTP ${res.status}`);
-      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-      let buf = "", rec: Rec | undefined;
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += value;
-        for (let i; (i = buf.indexOf("\n")) >= 0; buf = buf.slice(i + 1)) {
-          const msg = buf.slice(0, i).trim() && JSON.parse(buf.slice(0, i));
-          if (!msg) continue;
-          if (msg.error) throw new Error(msg.error);
-          if (msg.step) setStep(msg.step);
-          if (msg.rec) rec = { ...msg.rec, live: true };
-        }
-      }
-      if (!rec) throw new Error("The check ended without a result.");
-      setRuns((rs) => rs.map((x) => (x.id === id ? { ...x, rec: rec! } : x)));
+      const rec = await streamCheck(res.body, setStep);
+      setRuns((rs) => rs.map((x) => (x.id === id ? { ...x, rec } : x)));
     } catch (e) {
       // API or network failure: keep the question, show no answer, offer a retry (as app.py does)
       const error = e instanceof Error ? e.message : String(e);
-      setRuns((rs) => rs.map((x) => (x.id === id ? { ...x, rec: { ...x.rec, error } } : x)));
+      setRuns((rs) => rs.map((x) => (x.id === id ? { ...x, error } : x)));
     } finally {
       setStep(null);
     }
@@ -55,9 +46,7 @@ function useLive() {
 function LiveStart({ ask, busy, hasKey }: { ask: (q: string) => void; busy: boolean; hasKey: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-rule">
-        <div className="flex items-center justify-between px-4 sm:px-6"><Wordmark className="text-lg" /><ModeNav /></div>
-      </header>
+      <SiteHeader><ModeNav /></SiteHeader>
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-16">
         <p className="flex items-center gap-2 text-sm"><span aria-hidden className={`size-2 rounded-full ${hasKey ? "bg-go" : "bg-muted"}`} />Live</p>
         {!hasKey && (
@@ -80,15 +69,15 @@ function LiveStart({ ask, busy, hasKey }: { ask: (q: string) => void; busy: bool
   );
 }
 
-export function CheckClient({ replays, hasKey }: { replays: Replay[]; hasKey: boolean }) {
+export function CheckClient({ savedRuns, hasKey }: { savedRuns: SavedRun[]; hasKey: boolean }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const live = useLive();
   const isLive = params.get("mode") === "live";
 
-  const saved = replays.find((x) => x.id === params.get("run")) ?? replays[0];
-  const savedStep = useReplayProgress(saved);
+  const saved = savedRuns.find((x) => x.id === params.get("run")) ?? savedRuns[0];
+  const savedStep = useSimulatedProgress(saved);
   const setSaved = (id: string) => {
     const next = new URLSearchParams(params);
     next.set("run", id);
@@ -99,9 +88,9 @@ export function CheckClient({ replays, hasKey }: { replays: Replay[]; hasKey: bo
   return (
     <>
       {!isLive ? (
-        <ChatView runs={replays} r={saved} setRun={setSaved} step={savedStep} hasKey={hasKey} />
+        <ChatView runs={savedRuns} r={saved} setRun={setSaved} step={savedStep} mode={{ kind: "saved", hasKey }} />
       ) : liveR ? (
-        <ChatView runs={live.runs} r={liveR} setRun={live.setSel} step={liveR.rec.date ? null : live.step} ask={live.ask} busy={!!live.step} />
+        <ChatView runs={live.runs} r={liveR} setRun={live.setSel} step={liveR.rec || liveR.error ? null : live.step} mode={{ kind: "live", ask: live.ask, busy: !!live.step }} />
       ) : (
         <LiveStart ask={live.ask} busy={!!live.step} hasKey={hasKey} />
       )}

@@ -2,9 +2,9 @@
 // Visual language after Systems Studio's Das Programm: editorial grid, hairline rows, square corners, sparing orange.
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { loadReplays } from "@/lib/replays";
+import { loadSavedRuns } from "@/lib/saved-runs";
 import { HEADLINE } from "@/lib/copy";
-import { Wordmark } from "@/components/shared";
+import { SiteHeader, Wordmark } from "@/components/shared";
 
 const CTA = "/check?run=1";
 const LIVE = "/check?mode=live";
@@ -35,25 +35,23 @@ function Meta({ k, v }: { k: string; v: string }) {
 }
 
 export default async function Home() {
-  const norman = (await loadReplays())[0].rec;
+  const savedRuns = await loadSavedRuns();
+  const norman = savedRuns[0].rec;
   return (
     <>
-      <header className="border-b border-rule">
-        <div className="flex items-center justify-between px-4 sm:px-6">
-          <Wordmark className="text-lg min-h-12 inline-flex items-center" />
-          <nav className="flex gap-5">
-            <Link href={CTA} className="min-h-12 inline-flex items-center hover:underline underline-offset-[6px]">Saved runs</Link>
-            <a href={REPO} className="min-h-12 inline-flex items-center hover:underline underline-offset-[6px]">GitHub</a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader>
+        <nav className="flex gap-5">
+          <Link href={CTA} className="min-h-12 inline-flex items-center hover:underline underline-offset-[6px]">Saved runs</Link>
+          <a href={REPO} className="min-h-12 inline-flex items-center hover:underline underline-offset-[6px]">GitHub</a>
+        </nav>
+      </SiteHeader>
 
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <section className="grid gap-8 border-b border-rule py-12 sm:py-20 lg:grid-cols-[12rem_1fr]">
           <dl className="order-2 space-y-3 text-sm lg:order-1">
             <Meta k="Project" v="IIS Assignment 2" />
             <Meta k="Model" v="gpt-oss-120b" />
-            <Meta k="Saved runs" v="8" />
+            <Meta k="Saved runs" v={String(savedRuns.length)} />
           </dl>
           <div className="order-1 lg:order-2">
             <h1 className="text-4xl sm:text-6xl lg:text-7xl tracking-tight leading-[1.02] text-balance">
