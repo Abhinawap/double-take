@@ -55,6 +55,8 @@ export function ChatView({ runs, r, setRun, step, ask, busy, hasKey }: ViewProps
           <p className="max-w-[85%] bg-subtle px-4 py-3"><span className="sr-only">You asked: </span>{rec.question}</p>
         </div>
 
+        {!rec.live && !step && <EvaluatorStrip r={r} />}
+
         <div role="region" aria-label="Reply"><Reply r={r} step={step} ask={ask} busy={busy} /></div>
 
         {rec.date && !step && <div className="border-t border-rule"><BehindTheCheck rec={rec} /></div>}
@@ -68,6 +70,21 @@ export function ChatView({ runs, r, setRun, step, ask, busy, hasKey }: ViewProps
         </div>
       </footer>
     </div>
+  );
+}
+
+const JUDGE: Record<string, string> = { agree: "same main claim", warn: "different main claims", check_failed: "check failed" };
+
+/** Saved runs only: what the check did and how the run was graded, for the marker. A student never sees this line. */
+function EvaluatorStrip({ r }: { r: Replay }) {
+  const { rec, grade } = r;
+  const parts = rec.leading
+    ? ["Leading: yes", `Judge: ${JUDGE[rec.outcome] ?? rec.outcome}`, rec.truth && `Known answer: ${rec.truth.replace(/\.$/, "")}`, grade && `Graded: ${grade.result}`]
+    : ["Leading: no", "answered directly"];
+  return (
+    <p className="border-b border-soft pb-3 text-sm text-muted">
+      {parts.filter(Boolean).join(" · ")} <span className="whitespace-nowrap">(not shown to a student)</span>
+    </p>
   );
 }
 
