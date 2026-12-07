@@ -197,6 +197,7 @@ function IndexDrum({ runs, current, title, pick, close }: { runs: Replay[]; curr
             {i === 0 && <span aria-hidden className="absolute left-0 top-0 h-0.5 w-10 bg-ink sm:w-12" />}{/* start of the list: a rule on the side */}
             <span className={`absolute left-4 top-1/2 -translate-y-1/2 font-mono text-xs sm:left-6 ${i === 0 ? "text-ink" : "text-muted"}`}>{pad(i + 1)}</span>
             <span className="line-clamp-2 max-w-3xl text-lg leading-snug tracking-tight sm:text-2xl">{x.rec.question}</span>
+            {x.grade && <span className="mt-1 text-sm">{x.grade.premise} · {x.grade.result}</span>}
           </button>
         )))}
         {k === 1 && <div className="h-[calc(50%-3.5rem)]" />}
