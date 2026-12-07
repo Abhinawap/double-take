@@ -42,6 +42,7 @@ export function ChatView({ runs, r, setRun, step, ask, busy }: ViewProps) {
         <IndexDrum runs={runs} current={r.id} title={ask ? "Your questions" : "Saved runs"} pick={(id) => { setRun(id); setIndex(false); }} />
       ) : (
       <main key={r.id} className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 space-y-8">
+        <h1 className="sr-only">{ask ? `Your question ${r.id}` : `Saved run ${r.id} of ${runs.length}`}</h1>
         <div className="flex justify-end">
           <p className="max-w-[85%] bg-subtle px-4 py-3">{rec.question}</p>
         </div>
