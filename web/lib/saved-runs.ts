@@ -29,7 +29,7 @@ export type Frame = { version: string } & (
 );
 /** The author's hand grading of a saved run, read from its filename, e.g. "False premise" and "Miss (rewrite drift)". */
 export type Grade = { premise: string; result: string };
-export type Replay = { id: string; question: string; rec: Rec; grade?: Grade };
+export type SavedRun = { id: string; question: string; rec: Rec; grade?: Grade };
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -44,7 +44,7 @@ export function gradeFromName(name: string): Grade | undefined {
 
 const DIR = path.join(process.cwd(), "..", "replays");
 
-export async function loadReplays(): Promise<Replay[]> {
+export async function loadSavedRuns(): Promise<SavedRun[]> {
   "use cache";
   const files = (await readdir(DIR)).filter((f) => f.endsWith(".json")).sort();
   return Promise.all(

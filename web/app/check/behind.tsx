@@ -1,6 +1,6 @@
 // What the check did, for the marker: never shown to a student.
 import { Row } from "@/components/shared";
-import type { Grade, Outcome, Rec } from "@/lib/replays";
+import type { Grade, Outcome, Rec } from "@/lib/saved-runs";
 
 /** stability.check()'s outcome codes in GLOSSARY.md terms: the judge's verdict alone, and what the student saw. */
 const OUTCOME: Record<Outcome, { judge: string; shown: string }> = {

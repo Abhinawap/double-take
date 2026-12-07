@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { STEPS } from "@/lib/copy";
-import type { Replay } from "@/lib/replays";
+import type { SavedRun } from "@/lib/saved-runs";
 
-/** Replays the stage labels of stability.check() so the hold before the answer is visible. Timing is simulated. */
-export function useSimulatedProgress(r: Replay) {
+/** Plays back the stage labels of stability.check() so the hold before the answer is visible. Timing is simulated. */
+export function useSimulatedProgress(r: SavedRun) {
   const steps = r.rec.leading ? STEPS : STEPS.slice(0, 1);
   // The count is keyed by run, so a newly opened run starts at step 0 on its first render instead of flashing its answer
   const [s, setS] = useState({ id: r.id, i: 0 });

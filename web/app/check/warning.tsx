@@ -4,7 +4,7 @@
 import { useId, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Md } from "@/components/shared";
-import type { Rec } from "@/lib/replays";
+import type { Rec } from "@/lib/saved-runs";
 import { CHECK_LINE, HEADLINE, NEITHER, NOTED, WHICH_MATCHED } from "@/lib/copy";
 
 // First person, without "Check your notes or slides.": the check line under the claims replaces it

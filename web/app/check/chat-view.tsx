@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 // The chat thread (chosen 2026-11-30), styled after Das Programm: hairline rows, + / − to open, and the run Index.
 import { AskKey, Md, ModeNav, Row, SiteHeader } from "@/components/shared";
 import { CALL_FAILED, FAILED, SAVED_ONLY, SCOPE, STEPS, TRY_AGAIN } from "@/lib/copy";
-import type { Grade, Rec } from "@/lib/replays";
+import type { Grade, Rec } from "@/lib/saved-runs";
 import { BehindTheCheck, EvaluatorStrip } from "./behind";
 import { IndexDrum } from "./index-drum";
 import { Progress } from "./progress";

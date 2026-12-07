@@ -1,4 +1,4 @@
-import type { Rec } from "./replays";
+import type { Rec } from "./saved-runs";
 
 /** Reads /api/check's NDJSON: {"step"} lines go to onStep, then one {"rec"}; an {"error"} line, or no rec, rejects. */
 export async function streamCheck(body: ReadableStream<Uint8Array<ArrayBuffer>>, onStep: (label: string) => void): Promise<Rec> {

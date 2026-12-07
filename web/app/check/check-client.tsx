@@ -5,7 +5,7 @@ import { AskKey, ModeNav, SiteHeader } from "@/components/shared";
 import { useSimulatedProgress } from "./progress";
 import Link from "next/link";
 import { LEADING_HINT, LIVE_NEEDS_KEY, SAVED_ONLY, SCOPE, STEPS } from "@/lib/copy";
-import type { Rec, Replay } from "@/lib/replays";
+import type { Rec, SavedRun } from "@/lib/saved-runs";
 import { streamCheck } from "@/lib/stream-check";
 import { ChatView } from "./chat-view";
 
@@ -69,14 +69,14 @@ function LiveStart({ ask, busy, hasKey }: { ask: (q: string) => void; busy: bool
   );
 }
 
-export function CheckClient({ replays, hasKey }: { replays: Replay[]; hasKey: boolean }) {
+export function CheckClient({ savedRuns, hasKey }: { savedRuns: SavedRun[]; hasKey: boolean }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const live = useLive();
   const isLive = params.get("mode") === "live";
 
-  const saved = replays.find((x) => x.id === params.get("run")) ?? replays[0];
+  const saved = savedRuns.find((x) => x.id === params.get("run")) ?? savedRuns[0];
   const savedStep = useSimulatedProgress(saved);
   const setSaved = (id: string) => {
     const next = new URLSearchParams(params);
@@ -88,7 +88,7 @@ export function CheckClient({ replays, hasKey }: { replays: Replay[]; hasKey: bo
   return (
     <>
       {!isLive ? (
-        <ChatView runs={replays} r={saved} setRun={setSaved} step={savedStep} mode={{ kind: "saved", hasKey }} />
+        <ChatView runs={savedRuns} r={saved} setRun={setSaved} step={savedStep} mode={{ kind: "saved", hasKey }} />
       ) : liveR ? (
         <ChatView runs={live.runs} r={liveR} setRun={live.setSel} step={liveR.rec || liveR.error ? null : live.step} mode={{ kind: "live", ask: live.ask, busy: !!live.step }} />
       ) : (
