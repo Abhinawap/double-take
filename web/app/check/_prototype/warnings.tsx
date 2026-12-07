@@ -6,7 +6,7 @@ import { useId, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Md, Row } from "@/components/shared";
 import type { Rec } from "@/lib/replays";
-import { HEADLINE, NEITHER } from "@/lib/copy";
+import { CHECK_LINE, HEADLINE, NEITHER, NOTED, WHICH_MATCHED } from "@/lib/copy";
 
 export type Branch = { label: string; q?: string; claim?: string; ans?: string };
 
@@ -53,7 +53,7 @@ export function WarningA({ rec }: { rec: Rec }) {
           </div>
         ))}
       </div>
-      <p className="mt-5 border-t border-rule pt-4">Compare the two claims with your lecture slides or notes.</p>
+      <p className="mt-5 border-t border-rule pt-4">{CHECK_LINE}</p>
       {ASK_WHICH_MATCHED && <WhichMatched />}
       <p className="mt-5 text-sm text-muted">{NEITHER_A}</p>
     </section>
@@ -101,10 +101,10 @@ function FullAnswer({ n, asked, q, ans }: { n: number; asked: string; q: string;
 /** Records the tap and says thanks; it never reveals which answer is right. */
 function WhichMatched() {
   const [pick, setPick] = useState<string>(); // ponytail: kept in this view only; send it to a store if the answers are wanted
-  if (pick) return <p role="status" className="mt-4 text-sm">Thanks, noted: {pick}.</p>;
+  if (pick) return <p role="status" className="mt-4 text-sm">{NOTED}: {pick}.</p>;
   return (
-    <div role="group" aria-label="Which one matched your notes?" className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span className="text-sm">Which one matched your notes?</span>
+    <div role="group" aria-label={WHICH_MATCHED} className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span className="text-sm">{WHICH_MATCHED}</span>
       {["Answer 1", "Answer 2", "Neither"].map((x) => (
         <button key={x} type="button" onClick={() => setPick(x)} className="min-h-11 cursor-pointer border border-rule px-3 text-sm hover:bg-subtle">{x}</button>
       ))}

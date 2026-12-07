@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // The chat thread (variant B, chosen 2026-11-30), styled after Das Programm: hairline rows, + / − to open,
 // and an Index of all runs (after their archive's Index mode) that revolves like a drum as you scroll.
 import { BehindTheCheck, AskKey, Md, ModeNav, Progress, Row, Wordmark } from "@/components/shared";
-import { FAILED, SCOPE } from "@/lib/copy";
+import { CALL_FAILED, FAILED, SCOPE, TRY_AGAIN } from "@/lib/copy";
 import type { Replay } from "@/lib/replays";
 import { copyCount, wrapShift } from "@/lib/drum";
 import { useSearchParams } from "next/navigation";
@@ -82,10 +82,10 @@ function Reply({ r, step, ask, busy }: { r: Replay; step: string | null; ask?: V
   if (rec.error) {
     return (
       <section role="alert" className="space-y-2 border-t-2 border-signal pt-3">
-        <p className="text-signal-ink">The model call failed, so nothing is shown.</p>
+        <p className="text-signal-ink">{CALL_FAILED}</p>
         {ask && (
           <button onClick={() => ask(rec.question, r.id)} disabled={busy}
-            className="min-h-11 underline underline-offset-4 cursor-pointer disabled:cursor-not-allowed disabled:text-muted">Try again</button>
+            className="min-h-11 underline underline-offset-4 cursor-pointer disabled:cursor-not-allowed disabled:text-muted">{TRY_AGAIN}</button>
         )}
         <Row title={<span className="text-sm text-muted">Error details</span>}>
           <p className="font-mono text-xs text-muted break-words">{rec.error}</p>
