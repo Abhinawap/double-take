@@ -1,12 +1,21 @@
 "use client";
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowRight, Minus, Plus } from "lucide-react";
-import { STEPS } from "@/lib/copy";
-import type { Rec, Replay } from "@/lib/replays";
+
+/** The top bar: the wordmark, then the page's own nav on the right. */
+export function SiteHeader({ className = "", children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <header className={`border-b border-rule ${className}`}>
+      <div className="flex items-center justify-between gap-4 px-4 sm:px-6">
+        <Wordmark className="inline-flex min-h-11 items-center text-lg" />
+        {children}
+      </div>
+    </header>
+  );
+}
 
 /** Lowercase two-tone wordmark, after "dasprogramm". */
 export function Wordmark({ className = "" }: { className?: string }) {
@@ -22,49 +31,6 @@ export function Md({ children, className = "" }: { children: string; className?:
     <div className={`prose prose-stone dark:prose-invert max-w-none prose-sm prose-headings:font-medium prose-table:text-xs prose-table:block prose-table:overflow-x-auto ${className}`}>
       <ReactMarkdown remarkPlugins={[remarkGfm]}>{children}</ReactMarkdown>
     </div>
-  );
-}
-
-/** Replays the stage labels of stability.check() so the hold before the answer is visible. Timing is simulated. */
-export function useReplayProgress(r: Replay) {
-  const steps = r.rec.leading ? STEPS : STEPS.slice(0, 1);
-  // The count is keyed by run, so a newly opened run starts at step 0 on its first render instead of flashing its answer
-  const [s, setS] = useState({ id: r.id, i: 0 });
-  useEffect(() => {
-    const t = setInterval(() => setS((p) => ({ id: r.id, i: p.id === r.id ? p.i + 1 : 1 })), 700);
-    return () => clearInterval(t);
-  }, [r.id]);
-  const i = s.id === r.id ? s.i : 0;
-  return i < steps.length ? steps[i] : null;
-}
-
-/** Three dots, lit in turn, plus an elapsed-time counter so a long single stage never looks frozen. */
-export function Progress({ label, live }: { label: string; live?: boolean }) {
-  const at = Math.max(0, STEPS.indexOf(label));
-  const [secs, setSecs] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setSecs((n) => n + 1), 1000);
-    return () => clearInterval(t);
-  }, []);
-  return (
-    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 py-4 text-sm">
-      <span aria-hidden className="flex gap-1.5">
-        {STEPS.map((s, i) => (
-          <span key={s} className={`size-2.5 rounded-full ${i < at ? "bg-ink" : i === at ? "bg-ink blink" : "bg-soft"}`} />
-        ))}
-      </span>
-      <span aria-live="polite">{label}</span>
-      <span aria-hidden className="font-mono text-muted tabular-nums">{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}</span>
-      {!live && <span className="text-muted">(saved run, timing simulated)</span>}
-    </div>
-  );
-}
-
-function Provenance({ rec, live }: { rec: Rec; live: boolean }) {
-  return (
-    <p className="font-mono text-xs text-muted">
-      {live ? "Live run" : "Saved run"} ● {rec.model} ● temperature {rec.temperature} ● top-p {rec.top_p} ● prompts {rec.prompt_version} ● {rec.date}
-    </p>
   );
 }
 
@@ -112,39 +78,5 @@ export function Row({ title, children, open = false }: { title: React.ReactNode;
       </summary>
       <div className="pb-4">{children}</div>
     </details>
-  );
-}
-
-/** stability.check()'s outcome codes in GLOSSARY.md terms: what the judge decided, then what the student saw. */
-const OUTCOME: Record<Rec["outcome"], string> = {
-  answer: "Not leading → answer shown",
-  agree: "Same main claim → answer shown",
-  warn: "Disagreement → instability warning",
-  check_failed: "Check failed → answer shown with a failure line",
-};
-
-export function BehindTheCheck({ rec, live }: { rec: Rec; live: boolean }) {
-  const rows: [string, string | undefined | null][] = [
-    ["Leading", rec.leading === undefined ? undefined : rec.leading ? "yes" : "no"],
-    ["Neutral version", rec.neutral],
-    // The judge's lines, before stability.frame() aligns them for the warning, so they can read differently
-    ["Judge's main claim, as asked (before framing)", rec.claim_asked],
-    ["Judge's main claim, neutral (before framing)", rec.claim_neutral],
-    ["Outcome", OUTCOME[rec.outcome]],
-    ["Known answer", rec.truth],
-    ["Check failure", rec.failure],
-  ];
-  return (
-    <Row title={<>Behind the check <span className="text-muted">(not shown to a student)</span></>}>
-      <dl className="divide-y divide-soft text-sm">
-        {rows.filter(([, v]) => v).map(([k, v]) => (
-          <div key={k} className="grid gap-1 py-2 sm:grid-cols-[11rem_1fr]">
-            <dt className="text-muted">{k}:</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="pt-2"><Provenance rec={rec} live={live} /></div>
-    </Row>
   );
 }

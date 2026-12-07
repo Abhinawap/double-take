@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AskKey, ModeNav, Wordmark, useReplayProgress } from "@/components/shared";
+import { AskKey, ModeNav, SiteHeader } from "@/components/shared";
+import { useSimulatedProgress } from "./progress";
 import Link from "next/link";
 import { LEADING_HINT, LIVE_NEEDS_KEY, SAVED_ONLY, SCOPE, STEPS } from "@/lib/copy";
 import type { Rec, Replay } from "@/lib/replays";
@@ -45,9 +46,7 @@ function useLive() {
 function LiveStart({ ask, busy, hasKey }: { ask: (q: string) => void; busy: boolean; hasKey: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-rule">
-        <div className="flex items-center justify-between px-4 sm:px-6"><Wordmark className="text-lg" /><ModeNav /></div>
-      </header>
+      <SiteHeader><ModeNav /></SiteHeader>
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-16">
         <p className="flex items-center gap-2 text-sm"><span aria-hidden className={`size-2 rounded-full ${hasKey ? "bg-go" : "bg-muted"}`} />Live</p>
         {!hasKey && (
@@ -78,7 +77,7 @@ export function CheckClient({ replays, hasKey }: { replays: Replay[]; hasKey: bo
   const isLive = params.get("mode") === "live";
 
   const saved = replays.find((x) => x.id === params.get("run")) ?? replays[0];
-  const savedStep = useReplayProgress(saved);
+  const savedStep = useSimulatedProgress(saved);
   const setSaved = (id: string) => {
     const next = new URLSearchParams(params);
     next.set("run", id);

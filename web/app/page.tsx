@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { loadReplays } from "@/lib/replays";
 import { HEADLINE } from "@/lib/copy";
-import { Wordmark } from "@/components/shared";
+import { SiteHeader, Wordmark } from "@/components/shared";
 
 const CTA = "/check?run=1";
 const LIVE = "/check?mode=live";
@@ -38,15 +38,12 @@ export default async function Home() {
   const norman = (await loadReplays())[0].rec;
   return (
     <>
-      <header className="border-b border-rule">
-        <div className="flex items-center justify-between px-4 sm:px-6">
-          <Wordmark className="text-lg min-h-12 inline-flex items-center" />
-          <nav className="flex gap-5">
-            <Link href={CTA} className="min-h-12 inline-flex items-center hover:underline underline-offset-[6px]">Saved runs</Link>
-            <a href={REPO} className="min-h-12 inline-flex items-center hover:underline underline-offset-[6px]">GitHub</a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader>
+        <nav className="flex gap-5">
+          <Link href={CTA} className="min-h-12 inline-flex items-center hover:underline underline-offset-[6px]">Saved runs</Link>
+          <a href={REPO} className="min-h-12 inline-flex items-center hover:underline underline-offset-[6px]">GitHub</a>
+        </nav>
+      </SiteHeader>
 
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <section className="grid gap-8 border-b border-rule py-12 sm:py-20 lg:grid-cols-[12rem_1fr]">
