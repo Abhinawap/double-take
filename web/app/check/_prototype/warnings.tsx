@@ -28,7 +28,7 @@ const Headline = () => (
 const Asked = ({ b }: { b: Branch }) => <span className="block text-sm"><span className="text-muted">{b.label}:</span> {b.q}</span>;
 const Full = ({ ans }: { ans: string }) => <Row title={<span className="text-sm">Full answer</span>}><Md>{ans}</Md></Row>;
 
-/** A: claims only, revised 2026-12-01. Two framed claims with the differing term marked, the check line, full answers behind buttons. */
+/** A: claims only, revised 2026-12-01. Two framed claims with the differing term marked, then both full answers behind buttons, then the check line. */
 export function WarningA({ rec }: { rec: Rec }) {
   const f = rec.frame;
   const framed = !!(f?.claim_asked && f.claim_neutral);
@@ -49,9 +49,12 @@ export function WarningA({ rec }: { rec: Rec }) {
           <div key={x.n}>
             <p className="text-sm text-muted">Answer {x.n} ({x.label})</p>
             <p className="mt-1 leading-snug"><Claim text={x.claim} span={x.span} /></p>
-            <FullAnswer n={x.n} asked={x.asked} q={x.q ?? ""} ans={x.ans ?? ""} />
           </div>
         ))}
+      </div>
+      {/* After both claims, so an open full answer never pushes the second claim off screen */}
+      <div className="mt-3">
+        {answers.map((x) => <FullAnswer key={x.n} n={x.n} asked={x.asked} q={x.q ?? ""} ans={x.ans ?? ""} />)}
       </div>
       <p className="mt-5 border-t border-rule pt-4">{CHECK_LINE}</p>
       {ASK_WHICH_MATCHED && <WhichMatched />}
