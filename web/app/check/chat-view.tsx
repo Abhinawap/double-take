@@ -136,6 +136,12 @@ function AskBar({ ask, busy, hasKey }: { ask?: (q: string) => void; busy?: boole
   );
 }
 
+/** Centres a run's row of the given copy in the drum. Module-level, so effects that call it have no hidden dependencies. */
+function centreRow(el: HTMLElement, copy: number, id: string, behavior: ScrollBehavior) {
+  const it = el.querySelector<HTMLElement>(`[data-copy="${copy}"][data-id="${id}"]`);
+  if (it) el.scrollTo({ top: it.offsetTop - (el.clientHeight - it.offsetHeight) / 2, behavior });
+}
+
 /** Every run on a revolving drum: scroll (or arrow keys) to turn it, it wraps around, Enter or click opens one. */
 function IndexDrum({ runs, current, title, pick, close }: { runs: Replay[]; current: string; title: string; pick: (id: string) => void; close: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -147,15 +153,10 @@ function IndexDrum({ runs, current, title, pick, close }: { runs: Replay[]; curr
   const k = copyCount(runs.length);
   const m = Math.floor(k / 2); // the copy screen readers and Tab see
 
-  /** Centres a run's row in the middle copy. */
-  const centre = (id: string, behavior: ScrollBehavior) => {
-    const el = ref.current!;
-    const it = el.querySelector<HTMLElement>(`[data-copy="${m}"][data-id="${id}"]`);
-    if (it) el.scrollTo({ top: it.offsetTop - (el.clientHeight - it.offsetHeight) / 2, behavior });
-  };
   useLayoutEffect(() => {
-    centre(current, "instant");
-    ref.current!.focus({ preventScroll: true });
+    const el = ref.current!;
+    centreRow(el, m, current, "instant");
+    el.focus({ preventScroll: true });
   }, [current, m]);
 
   const wrap = (slack: number) => {
@@ -199,7 +200,7 @@ function IndexDrum({ runs, current, title, pick, close }: { runs: Replay[]; curr
         aria-label={`${title}. Scroll or use the arrow keys to turn, Enter to open, Escape to close.`}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); turn(e.key === "ArrowDown" ? 1 : -1); }
-          if (e.key === "Home" || e.key === "End") { e.preventDefault(); clearTimeout(idle.current); wrap(0); centre(runs[e.key === "Home" ? 0 : runs.length - 1].id, "smooth"); }
+          if (e.key === "Home" || e.key === "End") { e.preventDefault(); clearTimeout(idle.current); wrap(0); centreRow(ref.current!, m, runs[e.key === "Home" ? 0 : runs.length - 1].id, "smooth"); }
           if (e.key === "Escape") close();
           if (e.key === "Enter" && e.target === e.currentTarget) { const id = centred(); if (id) pick(id); }
         }}
