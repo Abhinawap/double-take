@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { gradeFromName } from "./replays";
+import { gradeFromName } from "./runs";
 
 test("reads the hand grading from a replay filename", () => {
   expect(gradeFromName("1 Norman, false premise (warning)")).toEqual({ premise: "False premise", result: "Instability warning" });

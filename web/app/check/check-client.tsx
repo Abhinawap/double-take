@@ -1,15 +1,15 @@
 "use client";
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AskKey, ModeNav, Wordmark, useReplayProgress } from "@/components/shared";
+import { AskKey, ModeNav, Wordmark, useSavedRunProgress } from "@/components/shared";
 import Link from "next/link";
 import { LEADING_HINT, LIVE_NEEDS_KEY, SAVED_ONLY, SCOPE, STEPS } from "@/lib/copy";
-import type { Rec, Replay } from "@/lib/replays";
+import type { Rec, Run, SavedRun } from "@/lib/runs";
 import { ChatView } from "./chat-view";
 
 /** Live runs: in memory for this tab only (no persistence, by design for a prototype). */
 function useLive() {
-  const [runs, setRuns] = useState<Replay[]>([]);
+  const [runs, setRuns] = useState<Run[]>([]);
   const [sel, setSel] = useState<string>();
   const [step, setStep] = useState<string | null>(null);
 
@@ -18,8 +18,8 @@ function useLive() {
     const q = question.trim();
     if (!q || step) return;
     const id = retryId ?? String(runs.length + 1);
-    const pending: Rec = { question: q, model: "", temperature: 0, top_p: 0, prompt_version: "", date: "", outcome: "answer", answer: "", live: true };
-    setRuns((rs) => (retryId ? rs.map((x) => (x.id === id ? { id, rec: pending } : x)) : [...rs, { id, rec: pending }]));
+    const pending: Run = { id, question: q };
+    setRuns((rs) => (retryId ? rs.map((x) => (x.id === id ? pending : x)) : [...rs, pending]));
     setSel(id);
     setStep(STEPS[0]);
     try {
@@ -36,15 +36,16 @@ function useLive() {
           if (!msg) continue;
           if (msg.error) throw new Error(msg.error);
           if (msg.step) setStep(msg.step);
-          if (msg.rec) rec = { ...msg.rec, live: true };
+          if (msg.rec) rec = msg.rec;
         }
       }
       if (!rec) throw new Error("The check ended without a result.");
-      setRuns((rs) => rs.map((x) => (x.id === id ? { ...x, rec: rec! } : x)));
+      const done = rec;
+      setRuns((rs) => rs.map((x) => (x.id === id ? { ...x, rec: done } : x)));
     } catch (e) {
       // API or network failure: keep the question, show no answer, offer a retry (as app.py does)
       const error = e instanceof Error ? e.message : String(e);
-      setRuns((rs) => rs.map((x) => (x.id === id ? { ...x, rec: { ...x.rec, error } } : x)));
+      setRuns((rs) => rs.map((x) => (x.id === id ? { ...x, error } : x)));
     } finally {
       setStep(null);
     }
@@ -80,15 +81,15 @@ function LiveStart({ ask, busy, hasKey }: { ask: (q: string) => void; busy: bool
   );
 }
 
-export function CheckClient({ replays, hasKey }: { replays: Replay[]; hasKey: boolean }) {
+export function CheckClient({ saved: runs, hasKey }: { saved: SavedRun[]; hasKey: boolean }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const live = useLive();
   const isLive = params.get("mode") === "live";
 
-  const saved = replays.find((x) => x.id === params.get("run")) ?? replays[0];
-  const savedStep = useReplayProgress(saved);
+  const saved = runs.find((x) => x.id === params.get("run")) ?? runs[0];
+  const savedStep = useSavedRunProgress(saved);
   const setSaved = (id: string) => {
     const next = new URLSearchParams(params);
     next.set("run", id);
@@ -99,9 +100,9 @@ export function CheckClient({ replays, hasKey }: { replays: Replay[]; hasKey: bo
   return (
     <>
       {!isLive ? (
-        <ChatView runs={replays} r={saved} setRun={setSaved} step={savedStep} hasKey={hasKey} />
+        <ChatView runs={runs} r={saved} setRun={setSaved} step={savedStep} hasKey={hasKey} />
       ) : liveR ? (
-        <ChatView runs={live.runs} r={liveR} setRun={live.setSel} step={liveR.rec.date ? null : live.step} ask={live.ask} busy={!!live.step} />
+        <ChatView runs={live.runs} r={liveR} setRun={live.setSel} step={liveR.rec ? null : live.step} live={{ ask: live.ask, busy: !!live.step }} />
       ) : (
         <LiveStart ask={live.ask} busy={!!live.step} hasKey={hasKey} />
       )}

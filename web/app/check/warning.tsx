@@ -4,7 +4,7 @@
 import { useId, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Md } from "@/components/shared";
-import type { Rec } from "@/lib/replays";
+import type { Rec } from "@/lib/runs";
 import { BANNER, CHECK_LINE, NEITHER_A, NOTED, WHICH_MATCHED } from "@/lib/copy";
 
 export function Warning({ rec }: { rec: Rec }) {

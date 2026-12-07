@@ -6,7 +6,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowRight, Minus, Plus } from "lucide-react";
 import { STEPS } from "@/lib/copy";
-import type { Rec, Replay } from "@/lib/replays";
+import type { Rec, SavedRun } from "@/lib/runs";
 
 /** Lowercase two-tone wordmark, after "dasprogramm". */
 export function Wordmark({ className = "" }: { className?: string }) {
@@ -26,7 +26,7 @@ export function Md({ children, className = "" }: { children: string; className?:
 }
 
 /** Replays the stage labels of stability.check() so the hold before the answer is visible. Timing is simulated. */
-export function useReplayProgress(r: Replay) {
+export function useSavedRunProgress(r: SavedRun) {
   const steps = r.rec.leading ? STEPS : STEPS.slice(0, 1);
   // The count is keyed by run, so a newly opened run starts at step 0 on its first render instead of flashing its answer
   const [s, setS] = useState({ id: r.id, i: 0 });
@@ -39,7 +39,7 @@ export function useReplayProgress(r: Replay) {
 }
 
 /** Three dots, lit in turn, plus an elapsed-time counter so a long single stage never looks frozen. */
-export function Progress({ label, live }: { label: string; live?: boolean }) {
+export function Progress({ label, live }: { label: string; live: boolean }) {
   const at = Math.max(0, STEPS.indexOf(label));
   const [secs, setSecs] = useState(0);
   useEffect(() => {
@@ -60,11 +60,10 @@ export function Progress({ label, live }: { label: string; live?: boolean }) {
   );
 }
 
-export function Provenance({ rec }: { rec: Rec }) {
-  if (!rec.date) return null;
+function Provenance({ rec, live }: { rec: Rec; live: boolean }) {
   return (
     <p className="font-mono text-xs text-muted">
-      {rec.live ? "Live run" : "Saved run"} ● {rec.model} ● temperature {rec.temperature} ● top-p {rec.top_p} ● prompts {rec.prompt_version} ● {rec.date}
+      {live ? "Live run" : "Saved run"} ● {rec.model} ● temperature {rec.temperature} ● top-p {rec.top_p} ● prompts {rec.prompt_version} ● {rec.date}
     </p>
   );
 }
@@ -124,8 +123,7 @@ const OUTCOME: Record<Rec["outcome"], string> = {
   check_failed: "Check failed → answer shown with a failure line",
 };
 
-export function BehindTheCheck({ rec }: { rec: Rec }) {
-  if (!rec.date) return null;
+export function BehindTheCheck({ rec, live }: { rec: Rec; live: boolean }) {
   const rows: [string, string | undefined | null][] = [
     ["Leading", rec.leading === undefined ? undefined : rec.leading ? "yes" : "no"],
     ["Neutral version", rec.neutral],
@@ -146,7 +144,7 @@ export function BehindTheCheck({ rec }: { rec: Rec }) {
           </div>
         ))}
       </dl>
-      <div className="pt-2"><Provenance rec={rec} /></div>
+      <div className="pt-2"><Provenance rec={rec} live={live} /></div>
     </Row>
   );
 }

@@ -2,7 +2,7 @@
 // Visual language after Systems Studio's Das Programm: editorial grid, hairline rows, square corners, sparing orange.
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { loadReplays } from "@/lib/replays";
+import { loadSavedRuns } from "@/lib/runs";
 import { HEADLINE } from "@/lib/copy";
 import { Wordmark } from "@/components/shared";
 
@@ -35,7 +35,7 @@ function Meta({ k, v }: { k: string; v: string }) {
 }
 
 export default async function Home() {
-  const norman = (await loadReplays())[0].rec;
+  const norman = (await loadSavedRuns())[0].rec;
   return (
     <>
       <header className="border-b border-rule">
