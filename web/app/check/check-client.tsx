@@ -1,8 +1,7 @@
 "use client";
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Wordmark } from "@/components/shared";
-import { AskKey, ModeNav, useSavedRunProgress } from "./parts";
+import { AskForm, TopBar, useSavedRunProgress } from "./parts";
 import Link from "next/link";
 import { LEADING_HINT, LIVE_NEEDS_KEY, SAVED_ONLY, SCOPE, STEPS } from "@/lib/copy";
 import type { Rec, Run, SavedRun } from "@/lib/runs";
@@ -57,9 +56,7 @@ function useLive() {
 function LiveStart({ ask, busy, hasKey }: { ask: (q: string) => void; busy: boolean; hasKey: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-rule">
-        <div className="flex items-center justify-between px-4 sm:px-6"><Wordmark className="text-lg" /><ModeNav /></div>
-      </header>
+      <TopBar />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-16">
         <p className="flex items-center gap-2 text-sm"><span aria-hidden className={`size-2 rounded-full ${hasKey ? "bg-go" : "bg-muted"}`} />Live</p>
         {!hasKey && (
@@ -68,12 +65,8 @@ function LiveStart({ ask, busy, hasKey }: { ask: (q: string) => void; busy: bool
             or <Link href="/check?run=1" className="underline underline-offset-4">go back to the saved runs</Link>.
           </p>
         )}
-        <form className="mt-3 flex items-center gap-2 border-y border-rule px-1 focus-within:bg-subtle" action={(data) => { ask(String(data.get("q"))); }}>
-          <label htmlFor="live-q" className="text-muted text-base sm:text-xl">Ask:</label>
-          <input id="live-q" name="q" autoFocus={hasKey} disabled={!hasKey} maxLength={500} placeholder="a factual course question" aria-describedby="live-eg"
-            className="min-h-16 min-w-0 flex-1 bg-transparent text-base sm:text-xl focus-visible:outline-none placeholder:text-muted disabled:cursor-not-allowed" />
-          <AskKey disabled={busy || !hasKey} />
-        </form>
+        <AskForm id="live-q" ask={hasKey ? ask : undefined} busy={busy} large autoFocus={hasKey} describedBy="live-eg"
+          placeholder="a factual course question" className="mt-3 border-y border-rule" />
         <p id="live-eg" className="mt-3 text-sm">e.g. “Why does Norman's model have five stages?” {LEADING_HINT}</p>
         <p className="mt-1 text-sm text-muted">{SCOPE}</p>
         <p className="mt-10 text-xs text-muted">Runs the shipped Python check with the server's own key. Nothing is saved.</p>

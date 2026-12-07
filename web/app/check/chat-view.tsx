@@ -2,8 +2,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // The chat thread (variant B, chosen 2026-11-30), styled after Das Programm: hairline rows, + / − to open,
 // and an Index of all runs (after their archive's Index mode) that revolves like a drum as you scroll.
-import { Md, Wordmark } from "@/components/shared";
-import { AskKey, BehindTheCheck, ModeNav, Progress, Row } from "./parts";
+import { Md } from "@/components/shared";
+import { AskForm, BehindTheCheck, Progress, Row, TopBar } from "./parts";
 import { CALL_FAILED, FAILED, SAVED_ONLY, SCOPE, STEPS, TRY_AGAIN } from "@/lib/copy";
 import type { Grade, Rec, Run } from "@/lib/runs";
 import { copyCount, wrapShift } from "@/lib/drum";
@@ -32,18 +32,12 @@ export function ChatView({ runs, r, setRun, step, live, hasKey }: ViewProps) {
   }, [index]);
   return (
     <div className={`flex flex-col ${index ? "h-dvh" : "min-h-dvh"}`}>
-      <header className="sticky top-0 z-10 border-b border-rule bg-bg">
-        <div className="flex items-center justify-between gap-4 px-4 sm:px-6">
-          <Wordmark className="text-lg" />
-          <div className="flex items-center gap-5">
-            <button ref={indexBtn} onClick={() => setIndex(!index)} aria-expanded={index} aria-controls="run-index"
-              className={`min-h-11 cursor-pointer underline-offset-[6px] decoration-2 ${index ? "underline" : "text-muted hover:text-ink"}`}>
-              Index
-            </button>
-            <ModeNav />
-          </div>
-        </div>
-      </header>
+      <TopBar>
+        <button ref={indexBtn} onClick={() => setIndex(!index)} aria-expanded={index} aria-controls="run-index"
+          className={`min-h-11 cursor-pointer underline-offset-[6px] decoration-2 ${index ? "underline" : "text-muted hover:text-ink"}`}>
+          Index
+        </button>
+      </TopBar>
 
       {index ? (
         <IndexDrum runs={runs} current={r.id} title={live ? "Your questions" : "Saved runs"} pick={(id) => { setRun(id); setIndex(false); }} close={() => setIndex(false)} />
@@ -64,7 +58,8 @@ export function ChatView({ runs, r, setRun, step, live, hasKey }: ViewProps) {
 
       <footer className="sticky bottom-0 border-t border-rule bg-bg">
         <div className="mx-auto max-w-2xl px-4">
-          <AskBar live={live} hasKey={hasKey} />
+          <AskForm id="ask" ask={live?.ask} busy={live?.busy} className="border-b border-rule"
+            placeholder={live ? "a factual course question" : hasKey ? "switch to Live to ask your own" : SAVED_ONLY} />
           <p className="py-3 text-xs text-muted">{SCOPE}</p>
         </div>
       </footer>
@@ -110,20 +105,6 @@ function Reply({ r, step, live }: { r: Run; step: string | null; live?: Live }) 
       {rec.outcome === "check_failed" && <p className="border-t-2 border-signal pt-3 text-sm text-signal-ink">{FAILED}</p>}
       <Md className="prose-base">{rec.answer}</Md>
     </section>
-  );
-}
-
-/** The question box. The form's action runs on the client (no page reload, so no preventDefault) and React clears the field after it. */
-function AskBar({ live, hasKey }: { live?: Live; hasKey?: boolean }) {
-  return (
-    <form action={(data) => { live?.ask(String(data.get("q"))); }}
-      className="flex items-center gap-2 border-b border-rule px-1 focus-within:bg-subtle">
-      <label htmlFor="ask" className="text-muted">Ask:</label>
-      <input id="ask" name="q" disabled={!live} maxLength={500}
-        placeholder={live ? "a factual course question" : hasKey ? "switch to Live to ask your own" : SAVED_ONLY}
-        className="min-h-12 min-w-0 flex-1 bg-transparent text-base focus-visible:outline-none placeholder:text-muted disabled:cursor-not-allowed" />
-      <AskKey disabled={!live || live.busy} />
-    </form>
   );
 }
 

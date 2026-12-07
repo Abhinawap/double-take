@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { ArrowRight, Minus, Plus } from "lucide-react";
 import { STEPS } from "@/lib/copy";
 import type { Rec, SavedRun } from "@/lib/runs";
+import { Wordmark } from "@/components/shared";
 
 /** Replays the stage labels of stability.check() so the hold before the answer is visible. Timing is simulated. */
 export function useSavedRunProgress(r: SavedRun) {
@@ -73,8 +74,35 @@ export function ModeNav() {
   );
 }
 
+/** Wordmark on the left, mode links on the right; `children` sit just before the mode links. */
+export function TopBar({ children }: { children?: React.ReactNode }) {
+  return (
+    <header className="sticky top-0 z-10 border-b border-rule bg-bg">
+      <div className="flex items-center justify-between gap-4 px-4 sm:px-6">
+        <Wordmark className="text-lg" />
+        <div className="flex items-center gap-5">{children}<ModeNav /></div>
+      </div>
+    </header>
+  );
+}
+
+/** The question row. Without `ask` it is disabled. The action runs on the client (no reload, so no preventDefault) and React clears the field after it. */
+export function AskForm({ id, ask, busy = false, placeholder, large = false, autoFocus, describedBy, className = "" }: {
+  id: string; ask?: (q: string) => void; busy?: boolean; placeholder: string; large?: boolean; autoFocus?: boolean; describedBy?: string; className?: string;
+}) {
+  const text = large ? "text-base sm:text-xl" : "text-base";
+  return (
+    <form action={(data) => { ask?.(String(data.get("q"))); }} className={`flex items-center gap-2 px-1 focus-within:bg-subtle ${className}`}>
+      <label htmlFor={id} className={large ? `text-muted ${text}` : "text-muted"}>Ask:</label>
+      <input id={id} name="q" disabled={!ask} maxLength={500} placeholder={placeholder} autoFocus={autoFocus} aria-describedby={describedBy}
+        className={`${large ? "min-h-16" : "min-h-12"} min-w-0 flex-1 bg-transparent ${text} focus-visible:outline-none placeholder:text-muted disabled:cursor-not-allowed`} />
+      <AskKey disabled={!ask || busy} />
+    </form>
+  );
+}
+
 /** Submit at the end of a hairline input row. */
-export function AskKey({ disabled }: { disabled?: boolean }) {
+function AskKey({ disabled }: { disabled?: boolean }) {
   return (
     <button type="submit" disabled={disabled} aria-label="Ask"
       className="grid size-11 shrink-0 place-items-center cursor-pointer hover:bg-subtle disabled:opacity-30 disabled:cursor-not-allowed">
