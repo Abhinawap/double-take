@@ -46,6 +46,22 @@ _Avoid_: Alert, flag, cue, uncertainty message
 The sentence in an instability warning that tells the student to compare the two claims with their own lecture slides or notes.
 _Avoid_: Call to action, verification prompt
 
+**Record**:
+Everything one stability check produces for one question: the answers, the judge's verdict and main claims, and how the check ended.
+_Avoid_: Result, log
+
+**Run**:
+One question taken through the stability check, shown with its record once the check finishes.
+_Avoid_: Session, query
+
+**Saved run**:
+A run recorded earlier and shown again, with its progress replayed on simulated timing.
+_Avoid_: Replay, recording, demo
+
+**Live run**:
+A run checked against the model just now, kept only for as long as the page stays open.
+_Avoid_: Real run, live query
+
 ### The signal
 
 **Unstable answer**:
