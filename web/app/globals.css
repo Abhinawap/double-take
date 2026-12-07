@@ -2,7 +2,7 @@
 @plugin "@tailwindcss/typography";
 
 /* After Systems Studio's Das Programm (Braun/Vitsoe archive): off-white, near-black, one grey,
-   hairline rows, square corners. Orange is used sparingly for the warning and the active item; green marks "live". */
+   hairline rows, square corners. Orange is kept for the warning and failures; green marks "live". */
 :root {
   --bg: #f2f2ec;
   --ink: #1a1a1a;

@@ -69,7 +69,7 @@ export function Provenance({ rec }: { rec: Rec }) {
   );
 }
 
-/** "Saved runs  Live" as text links; the active one gets the orange underline. */
+/** "Saved runs  Live" as text links; the active one is underlined in ink (orange is kept for the warning). */
 export function ModeNav() {
   const params = useSearchParams();
   const pathname = usePathname();
@@ -81,7 +81,7 @@ export function ModeNav() {
     return `${pathname}?${next}`;
   };
   const cls = (on: boolean) =>
-    `inline-flex min-h-11 items-center gap-1.5 underline-offset-[6px] decoration-2 ${on ? "underline decoration-signal" : "text-muted hover:text-ink"}`;
+    `inline-flex min-h-11 items-center gap-1.5 underline-offset-[6px] decoration-2 ${on ? "underline" : "text-muted hover:text-ink"}`;
   return (
     <nav aria-label="Mode" className="flex gap-5">
       <Link href={href("saved")} aria-current={!live ? "page" : undefined} className={cls(!live)}>Saved runs</Link>
