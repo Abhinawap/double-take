@@ -1,0 +1,8 @@
+# secrets: web/.env.local holds a real key and must never reach the image
+**/.env*
+**/node_modules
+**/.next
+.git
+.venv
+docs
+report*

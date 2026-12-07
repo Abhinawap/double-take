@@ -42,6 +42,10 @@ _Avoid_: Flip, inconsistency, mismatch
 What the student sees instead of a single answer when there is a disagreement.
 _Avoid_: Alert, flag, cue, uncertainty message
 
+**Check line**:
+The sentence in an instability warning that tells the student to compare the two claims with their own lecture slides or notes.
+_Avoid_: Call to action, verification prompt
+
 ### The signal
 
 **Unstable answer**:

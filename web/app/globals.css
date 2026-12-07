@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* After Systems Studio's Das Programm (Braun/Vitsoe archive): off-white, near-black, one grey,
+   hairline rows, square corners. Orange is used sparingly for the warning and the active item; green marks "live". */
+:root {
+  --bg: #f2f2ec;
+  --ink: #1a1a1a;
+  --muted: #6c6d68;
+  --rule: #1a1a1a;
+  --soft: #cfcfc7;
+  --subtle: #e6e6df;
+  --signal: #e2531f;
+  --signal-ink: #a33a10;
+  --go: #3f7d4e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413;
+    --ink: #ecece6;
+    --muted: #9b9c96;
+    --rule: #ecece6;
+    --soft: #3a3a37;
+    --subtle: #222220;
+    --signal: #f06a35;
+    --signal-ink: #ff9b73;
+    --go: #6bbf7f;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-soft: var(--soft);
+  --color-subtle: var(--subtle);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-go: var(--go);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --radius-*: initial; /* square corners everywhere */
+  --radius-full: 9999px; /* except dots */
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@layer base {
+  /* in a layer, so utilities like focus-visible:outline-none can override it */
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Busy indicator: an opacity blink, not movement, so it stays on under reduced motion. */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+.blink { animation: blink 1s ease-in-out infinite; }
+
+/* Index drum: rows turn on a cylinder as you scroll (scroll-driven animation; flat list where unsupported). */
+.drum { perspective: 1400px; scroll-snap-type: y mandatory; scrollbar-width: none; }
+.drum::-webkit-scrollbar { display: none; } /* the loop jumps, so a scrollbar would mislead */
+.drum-item { scroll-snap-align: center; }
+@supports (animation-timeline: view()) {
+  .drum-item { animation: drum linear both; animation-timeline: view(); }
+}
+@keyframes drum {
+  0% { transform: rotateX(-50deg) scale(0.92); opacity: 0.1; color: var(--muted); }
+  50% { transform: none; opacity: 1; color: var(--ink); }
+  100% { transform: rotateX(50deg) scale(0.92); opacity: 0.1; color: var(--muted); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .blink { animation: blink 1s ease-in-out infinite !important; }
+}

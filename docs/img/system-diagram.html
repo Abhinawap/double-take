@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Double Take</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f2f2ec;
+      --color-ink:     #1a1a1a;
+      --color-muted:   #6c6d68;
+      --color-accent:  #b8441a;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Geist', system-ui, sans-serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--color-muted); margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 500; letter-spacing: -0.02em; line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 1120px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · web prototype</p>
+    <h1>Double Take</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 88 1120 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="system-diagram-title system-diagram-desc">
+        <title id="system-diagram-title">Double Take</title>
+        <desc id="system-diagram-desc">A student's question passes through leading-question detection, two answers, a judge and, on a disagreement, a frame step; the Next.js chat page shows either a plain answer or an instability warning, with saved runs simulated.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6c6d68"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b8441a"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f2f2ec"/>
+
+        <!-- Zones -->
+        <rect x="368" y="128" width="500" height="280" rx="0" fill="rgba(26,26,26,0.02)" stroke="rgba(26,26,26,0.10)" stroke-width="0.8"/>
+        <rect x="548" y="132" width="240" height="12" rx="0" fill="#f2f2ec"/>
+        <text x="668" y="141" fill="#5f605b" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">PYTHON CHECK() · GPT-OSS-120B · NEBIUS</text>
+
+        <rect x="896" y="128" width="184" height="280" rx="0" fill="rgba(26,26,26,0.02)" stroke="rgba(26,26,26,0.10)" stroke-width="0.8"/>
+        <rect x="936" y="132" width="104" height="12" rx="0" fill="#f2f2ec"/>
+        <text x="988" y="141" fill="#5f605b" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">SHOWN · NEXT.JS</text>
+
+        <!-- Arrows (behind nodes) -->
+        <!-- Student -> Question box -->
+        <line x1="152" y1="264" x2="200" y2="264" stroke="#6c6d68" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Question box -> Detect / Answers (parallel) -->
+        <path d="M 328,252 H 340 Q 348,252 348,244 V 188 Q 348,180 356,180 H 384" fill="none" stroke="#6c6d68" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 328,276 H 340 Q 348,276 348,284 V 344 Q 348,352 356,352 H 384" fill="none" stroke="#6c6d68" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Detect -> Answers (leading) -->
+        <line x1="458" y1="208" x2="458" y2="320" stroke="#6c6d68" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Answers -> Judge -->
+        <line x1="532" y1="352" x2="568" y2="352" stroke="#6c6d68" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Detect -> Plain answer (not leading) -->
+        <line x1="532" y1="176" x2="912" y2="176" stroke="#6c6d68" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Judge -> Plain answer (same) -->
+        <path d="M 628,320 V 208 Q 628,200 636,200 H 912" fill="none" stroke="#6c6d68" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Judge -> Frame (different), Frame -> Warning -->
+        <line x1="688" y1="352" x2="752" y2="352" stroke="#b8441a" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <line x1="856" y1="352" x2="912" y2="352" stroke="#b8441a" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <!-- Warning -> Student (checks notes) -->
+        <path d="M 964,392 V 428 Q 964,436 956,436 H 104 Q 96,436 96,428 V 296" fill="none" stroke="#6c6d68" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Replay -> Warning (simulated) -->
+        <line x1="1016" y1="460" x2="1016" y2="392" stroke="#6c6d68" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+        <!-- Arrow labels -->
+        <rect x="466" y="258" width="48" height="12" rx="0" fill="#f2f2ec"/>
+        <text x="490" y="267" fill="#6c6d68" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">LEADING</text>
+
+        <rect x="552" y="156" width="68" height="12" rx="0" fill="#f2f2ec"/>
+        <text x="586" y="165" fill="#6c6d68" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">NOT LEADING</text>
+
+        <rect x="636" y="250" width="32" height="12" rx="0" fill="#f2f2ec"/>
+        <text x="652" y="259" fill="#6c6d68" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SAME</text>
+
+        <rect x="694" y="332" width="52" height="12" rx="0" fill="#f2f2ec"/>
+        <text x="720" y="341" fill="#b8441a" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DIFFERENT</text>
+
+        <rect x="388" y="416" width="72" height="12" rx="0" fill="#f2f2ec"/>
+        <text x="424" y="425" fill="#6c6d68" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CHECKS NOTES</text>
+
+        <rect x="1024" y="444" width="56" height="12" rx="0" fill="#f2f2ec"/>
+        <text x="1052" y="453" fill="#6c6d68" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SAVED RUN</text>
+
+        <rect x="164" y="244" width="32" height="12" rx="0" fill="#f2f2ec"/>
+        <text x="180" y="253" fill="#6c6d68" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">TYPES</text>
+
+        <!-- Node: Student (input) -->
+        <rect x="40" y="232" width="112" height="64" rx="0" fill="#f2f2ec"/>
+        <rect x="40" y="232" width="112" height="64" rx="0" fill="rgba(26,26,26,0.06)" stroke="#5f605b" stroke-width="1"/>
+        <rect x="48" y="240" width="32" height="12" rx="0" fill="transparent" stroke="rgba(26,26,26,0.40)" stroke-width="0.8"/>
+        <text x="64" y="249" fill="#5f605b" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">USER</text>
+        <text x="96" y="272" fill="#1a1a1a" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Student</text>
+        <text x="96" y="288" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">revising</text>
+
+        <!-- Node: Question box -->
+        <rect x="200" y="228" width="128" height="72" rx="0" fill="#f2f2ec"/>
+        <rect x="200" y="228" width="128" height="72" rx="0" fill="#f2f2ec" stroke="#1a1a1a" stroke-width="1"/>
+        <rect x="208" y="236" width="20" height="12" rx="0" fill="transparent" stroke="rgba(26,26,26,0.40)" stroke-width="0.8"/>
+        <text x="218" y="245" fill="#1a1a1a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+        <text x="264" y="266" fill="#1a1a1a" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Chat page</text>
+        <text x="264" y="280" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Next.js · /check</text>
+        <text x="264" y="292" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">streams each stage</text>
+
+        <!-- Node: Detect (AI) -->
+        <rect x="384" y="152" width="148" height="56" rx="0" fill="#f2f2ec"/>
+        <rect x="384" y="152" width="148" height="56" rx="0" fill="#f2f2ec" stroke="#1a1a1a" stroke-width="1"/>
+        <rect x="392" y="160" width="20" height="12" rx="0" fill="transparent" stroke="rgba(26,26,26,0.40)" stroke-width="0.8"/>
+        <text x="402" y="169" fill="#1a1a1a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI</text>
+        <text x="458" y="184" fill="#1a1a1a" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Detect leading</text>
+        <text x="458" y="199" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">writes neutral version</text>
+
+        <!-- Node: Answers (AI) -->
+        <rect x="384" y="320" width="148" height="72" rx="0" fill="#f2f2ec"/>
+        <rect x="384" y="320" width="148" height="72" rx="0" fill="#f2f2ec" stroke="#1a1a1a" stroke-width="1"/>
+        <rect x="392" y="328" width="20" height="12" rx="0" fill="transparent" stroke="rgba(26,26,26,0.40)" stroke-width="0.8"/>
+        <text x="402" y="337" fill="#1a1a1a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI</text>
+        <text x="458" y="354" fill="#1a1a1a" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Answer both</text>
+        <text x="458" y="368" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">original + neutral</text>
+        <text x="458" y="382" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">held, not streamed</text>
+
+        <!-- Node: Judge (AI) -->
+        <rect x="568" y="320" width="120" height="72" rx="0" fill="#f2f2ec"/>
+        <rect x="568" y="320" width="120" height="72" rx="0" fill="#f2f2ec" stroke="#1a1a1a" stroke-width="1"/>
+        <rect x="576" y="328" width="20" height="12" rx="0" fill="transparent" stroke="rgba(26,26,26,0.40)" stroke-width="0.8"/>
+        <text x="586" y="337" fill="#1a1a1a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI</text>
+        <text x="628" y="354" fill="#1a1a1a" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Judge</text>
+        <text x="628" y="368" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">main claims</text>
+        <text x="628" y="382" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">strict JSON, 1 retry</text>
+
+        <!-- Node: Frame (AI, warning path only) -->
+        <rect x="752" y="320" width="104" height="72" rx="0" fill="#f2f2ec"/>
+        <rect x="752" y="320" width="104" height="72" rx="0" fill="#f2f2ec" stroke="#1a1a1a" stroke-width="1"/>
+        <rect x="760" y="328" width="20" height="12" rx="0" fill="transparent" stroke="rgba(26,26,26,0.40)" stroke-width="0.8"/>
+        <text x="770" y="337" fill="#1a1a1a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI</text>
+        <text x="804" y="354" fill="#1a1a1a" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Frame</text>
+        <text x="804" y="368" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">one template</text>
+        <text x="804" y="382" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">marks the diff</text>
+
+        <!-- Node: Plain answer -->
+        <rect x="912" y="152" width="152" height="72" rx="0" fill="#f2f2ec"/>
+        <rect x="912" y="152" width="152" height="72" rx="0" fill="#f2f2ec" stroke="#1a1a1a" stroke-width="1"/>
+        <rect x="920" y="160" width="28" height="12" rx="0" fill="transparent" stroke="rgba(26,26,26,0.40)" stroke-width="0.8"/>
+        <text x="934" y="169" fill="#1a1a1a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">OUT</text>
+        <text x="988" y="186" fill="#1a1a1a" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Plain answer</text>
+        <text x="988" y="200" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">no badge</text>
+        <text x="988" y="214" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">or "couldn't compare"</text>
+
+        <!-- Node: Instability warning (focal) -->
+        <rect x="912" y="320" width="152" height="72" rx="0" fill="#f2f2ec"/>
+        <rect x="912" y="320" width="152" height="72" rx="0" fill="rgba(184,68,26,0.08)" stroke="#b8441a" stroke-width="1"/>
+        <rect x="920" y="328" width="28" height="12" rx="0" fill="transparent" stroke="rgba(184,68,26,0.50)" stroke-width="0.8"/>
+        <text x="934" y="337" fill="#b8441a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">OUT</text>
+        <text x="988" y="354" fill="#1a1a1a" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Instability warning</text>
+        <text x="988" y="368" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">replaces the answer</text>
+        <text x="988" y="382" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">both claims, full answers</text>
+
+        <!-- Node: Replay mode (simulated) -->
+        <rect x="912" y="460" width="152" height="56" rx="0" fill="#f2f2ec"/>
+        <rect x="912" y="460" width="152" height="56" rx="0" fill="rgba(26,26,26,0.02)" stroke="rgba(26,26,26,0.35)" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="920" y="468" width="28" height="12" rx="0" fill="transparent" stroke="rgba(26,26,26,0.25)" stroke-width="0.8"/>
+        <text x="934" y="477" fill="#5f605b" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">SIM</text>
+        <text x="988" y="492" fill="#1a1a1a" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Saved runs</text>
+        <text x="988" y="507" fill="#6c6d68" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">replays/*.json · no key</text>
+
+        <!-- Legend strip -->
+        <line x1="40" y1="540" x2="1080" y2="540" stroke="rgba(26,26,26,0.10)" stroke-width="0.8"/>
+        <text x="40" y="556" fill="#6c6d68" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <line x1="40" y1="574" x2="68" y2="574" stroke="#6c6d68" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="76" y="577" fill="#6c6d68" font-size="9" font-family="'Geist', sans-serif">Implemented</text>
+
+        <line x1="164" y1="574" x2="192" y2="574" stroke="#6c6d68" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <text x="200" y="577" fill="#6c6d68" font-size="9" font-family="'Geist', sans-serif">Simulated (saved runs)</text>
+
+
+        <rect x="336" y="568" width="20" height="12" rx="-112" fill="transparent" stroke="rgba(26,26,26,0.40)" stroke-width="0.8"/>
+        <text x="346" y="577" fill="#1a1a1a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">AI</text>
+        <text x="364" y="577" fill="#6c6d68" font-size="9" font-family="'Geist', sans-serif">LLM call</text>
+
+        <rect x="444" y="569" width="14" height="10" rx="-112" fill="rgba(184,68,26,0.08)" stroke="#b8441a" stroke-width="1"/>
+        <text x="464" y="577" fill="#6c6d68" font-size="9" font-family="'Geist', sans-serif">Focal: warning path</text>
+
+        <rect x="584" y="569" width="14" height="10" rx="-112" fill="rgba(26,26,26,0.06)" stroke="#5f605b" stroke-width="1"/>
+        <text x="604" y="577" fill="#6c6d68" font-size="9" font-family="'Geist', sans-serif">Person</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

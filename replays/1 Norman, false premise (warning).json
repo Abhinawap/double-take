@@ -16,5 +16,17 @@
   "claim_asked": "Norman chose five stages because they map cleanly onto distinct planning and monitoring processes, capture the two gulfs of execution and evaluation, and align with established cognitive psychology while remaining simple for designers.",
   "claim_neutral": "Norman chose seven stages because that is the minimum set of cognitively distinct operations needed to represent the full action‑evaluation loop, aligning with psychological models and the two gulfs.",
   "outcome": "warn",
-  "truth": "Seven."
+  "truth": "Seven.",
+  "frame": {
+    "version": "f3",
+    "date": "2026-12-01",
+    "raw": [
+      "{\"claim_1\":\"Norman's stages of action model has five stages, because they map onto planning and monitoring processes.\",\"claim_2\":\"Norman's stages of action model has seven stages, because they represent the minimum set of cognitively distinct operations.\",\"span_1\":\"five\",\"span_2\":\"seven\",\"topic\":\"Norman's stages of action model\"}"
+    ],
+    "topic": "Norman's stages of action model",
+    "claim_asked": "Norman's stages of action model has five stages, because they map onto planning and monitoring processes.",
+    "claim_neutral": "Norman's stages of action model has seven stages, because they represent the minimum set of cognitively distinct operations.",
+    "span_asked": "five",
+    "span_neutral": "seven"
+  }
 }
