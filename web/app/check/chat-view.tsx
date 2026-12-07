@@ -1,15 +1,12 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-// The chat thread (variant B, chosen 2026-11-30), styled after Das Programm: hairline rows, + / − to open,
+// The chat thread (chosen 2026-11-30), styled after Das Programm: hairline rows, + / − to open,
 // and an Index of all runs (after their archive's Index mode) that revolves like a drum as you scroll.
 import { BehindTheCheck, AskKey, Md, ModeNav, Progress, Row, Wordmark } from "@/components/shared";
 import { CALL_FAILED, FAILED, SAVED_ONLY, SCOPE, TRY_AGAIN } from "@/lib/copy";
 import type { Replay } from "@/lib/replays";
 import { copyCount, wrapShift } from "@/lib/drum";
-import { useSearchParams } from "next/navigation";
-import { PrototypeSwitcher } from "@/components/prototype-switcher";
-import { WarningA, WarningB, WarningC } from "./_prototype/warnings";
-import { WARNINGS } from "./_prototype/variants";
+import { Warning } from "./warning";
 
 export type ViewProps = {
   runs: Replay[];
@@ -91,11 +88,6 @@ function EvaluatorStrip({ r }: { r: Replay }) {
 /** The model's reply: progress while it runs, a failed call, the instability warning, or the plain answer. */
 function Reply({ r, step, ask, busy }: { r: Replay; step: string | null; ask?: ViewProps["ask"]; busy?: boolean }) {
   const { rec } = r;
-  const Other = ({ B: WarningB, C: WarningC } as Record<string, typeof WarningB>)[useSearchParams().get("variant") ?? "A"]; // PROTOTYPE
-  const branches = [
-    { label: "As you asked", q: rec.question, claim: rec.claim_asked, ans: rec.answer },
-    { label: "Asked neutrally", q: rec.neutral, claim: rec.claim_neutral, ans: rec.neutral_answer },
-  ];
   if (step) return <Progress label={step} live={rec.live} />;
   if (rec.error) {
     return (
@@ -112,7 +104,7 @@ function Reply({ r, step, ask, busy }: { r: Replay; step: string | null; ask?: V
     );
   }
   if (rec.outcome === "warn") {
-    return <>{Other ? <Other branches={branches} /> : <WarningA rec={rec} />}<PrototypeSwitcher variants={WARNINGS} /></>;
+    return <Warning rec={rec} />;
   }
   return (
     <section className="space-y-4">
