@@ -5,6 +5,7 @@ import { AskKey, ModeNav, Wordmark, useReplayProgress } from "@/components/share
 import Link from "next/link";
 import { LEADING_HINT, LIVE_NEEDS_KEY, SAVED_ONLY, SCOPE, STEPS } from "@/lib/copy";
 import type { Rec, Replay } from "@/lib/replays";
+import { streamCheck } from "@/lib/stream-check";
 import { ChatView } from "./chat-view";
 
 /** A live run: pending until it has a record or a failed call (`error`). */
@@ -28,21 +29,7 @@ function useLive() {
     try {
       const res = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error ?? `HTTP ${res.status}`);
-      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-      let buf = "", rec: Rec | undefined;
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += value;
-        for (let i; (i = buf.indexOf("\n")) >= 0; buf = buf.slice(i + 1)) {
-          const msg = buf.slice(0, i).trim() && JSON.parse(buf.slice(0, i));
-          if (!msg) continue;
-          if (msg.error) throw new Error(msg.error);
-          if (msg.step) setStep(msg.step);
-          if (msg.rec) rec = msg.rec;
-        }
-      }
-      if (!rec) throw new Error("The check ended without a result.");
+      const rec = await streamCheck(res.body, setStep);
       setRuns((rs) => rs.map((x) => (x.id === id ? { ...x, rec } : x)));
     } catch (e) {
       // API or network failure: keep the question, show no answer, offer a retry (as app.py does)
