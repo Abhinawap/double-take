@@ -121,8 +121,9 @@ export function BehindTheCheck({ rec }: { rec: Rec }) {
   const rows: [string, string | undefined | null][] = [
     ["Leading", rec.leading === undefined ? undefined : rec.leading ? "yes" : "no"],
     ["Neutral version", rec.neutral],
-    ["Main claim, as asked", rec.claim_asked],
-    ["Main claim, neutral", rec.claim_neutral],
+    // The judge's lines, before stability.frame() aligns them for the warning, so they can read differently
+    ["Judge's main claim, as asked (before framing)", rec.claim_asked],
+    ["Judge's main claim, neutral (before framing)", rec.claim_neutral],
     ["Outcome", rec.outcome],
     ["Known answer", rec.truth],
     ["Check failure", rec.failure],
