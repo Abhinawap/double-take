@@ -35,7 +35,8 @@ function Meta({ k, v }: { k: string; v: string }) {
 }
 
 export default async function Home() {
-  const norman = (await loadSavedRuns())[0].rec;
+  const runs = await loadSavedRuns();
+  const norman = runs[0].rec;
   return (
     <>
       <header className="border-b border-rule">
@@ -52,8 +53,8 @@ export default async function Home() {
         <section className="grid gap-8 border-b border-rule py-12 sm:py-20 lg:grid-cols-[12rem_1fr]">
           <dl className="order-2 space-y-3 text-sm lg:order-1">
             <Meta k="Project" v="IIS Assignment 2" />
-            <Meta k="Model" v="gpt-oss-120b" />
-            <Meta k="Saved runs" v="8" />
+            <Meta k="Model" v={norman.model.replace(/^.*\//, "")} />
+            <Meta k="Saved runs" v={String(runs.length)} />
           </dl>
           <div className="order-1 lg:order-2">
             <h1 className="text-4xl sm:text-6xl lg:text-7xl tracking-tight leading-[1.02] text-balance">

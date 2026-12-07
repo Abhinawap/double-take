@@ -7,7 +7,7 @@ import datetime, json, os, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 PROMPT_VERSION = "v2"  # v1 = spike prompts; v2 = the one tightening round. Frozen after the v2 evaluation.
-FRAME_VERSION = "f4"  # f4: asks for no topic; dropped after ticket 03's reading, where the rules kept every topic but only 1 Breznitz run in 3 gave a good one. f3: sees the neutral version, not the leading question, and its topic is checked in code against it (f2's topic was invented or leaned on the premise). f2: a reason only if both answers give one (f1 invented one for Breznitz). The claim-framing step after a DIFFERENT verdict; it never changes whether the warning fires
+FRAME_VERSION = "f4"  # the claim-framing step after a DIFFERENT verdict; never changes whether the warning fires. f1-f3 history: README
 BASE = os.environ.get("LLM_BASE_URL", "https://api.tokenfactory.nebius.com/v1").rstrip("/")
 MODEL = os.environ.get("LLM_MODEL", "openai/gpt-oss-120b")
 # Set explicitly for every call. OpenAI recommends 1.0/1.0 for gpt-oss (https://github.com/openai/gpt-oss);
