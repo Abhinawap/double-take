@@ -3,23 +3,19 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // The chat thread (chosen 2026-11-30), styled after Das Programm: hairline rows, + / − to open,
 // and an Index of all runs (after their archive's Index mode) that revolves like a drum as you scroll.
 import { BehindTheCheck, AskKey, Md, ModeNav, Progress, Row, Wordmark } from "@/components/shared";
-import { CALL_FAILED, FAILED, SAVED_ONLY, SCOPE, TRY_AGAIN } from "@/lib/copy";
-import type { Replay } from "@/lib/replays";
+import { CALL_FAILED, FAILED, SAVED_ONLY, SCOPE, STEPS, TRY_AGAIN } from "@/lib/copy";
+import type { Grade, Rec } from "@/lib/replays";
 import { copyCount, wrapShift } from "@/lib/drum";
 import { Warning } from "./warning";
 
-export type ViewProps = {
-  runs: Replay[];
-  r: Replay;
-  setRun: (id: string) => void;
-  step: string | null;
-  ask?: (q: string, retryId?: string) => void; // present in live mode
-  busy?: boolean;
-  hasKey?: boolean; // saved mode: whether Live can run on this server
-};
+/** A run in the thread: a saved run always has its record; a live run has one once the check returns, or a failed call. */
+export type Run = { id: string; question: string; rec?: Rec; error?: string; grade?: Grade };
+export type Mode =
+  | { kind: "saved"; hasKey: boolean } // whether Live can run on this server
+  | { kind: "live"; ask: (q: string, retryId?: string) => void; busy: boolean };
 
-export function ChatView({ runs, r, setRun, step, ask, busy, hasKey }: ViewProps) {
-  const { rec } = r;
+export function ChatView({ runs, r, setRun, step, mode }: { runs: Run[]; r: Run; setRun: (id: string) => void; step: string | null; mode: Mode }) {
+  const saved = mode.kind === "saved";
   const [index, setIndex] = useState(false);
   // When the Index closes (pick, Esc or the button), focus returns to the Index button instead of falling to <body>
   const indexBtn = useRef<HTMLButtonElement>(null);
@@ -44,25 +40,25 @@ export function ChatView({ runs, r, setRun, step, ask, busy, hasKey }: ViewProps
       </header>
 
       {index ? (
-        <IndexDrum runs={runs} current={r.id} title={ask ? "Your questions" : "Saved runs"} pick={(id) => { setRun(id); setIndex(false); }} close={() => setIndex(false)} />
+        <IndexDrum runs={runs} current={r.id} title={saved ? "Saved runs" : "Your questions"} pick={(id) => { setRun(id); setIndex(false); }} close={() => setIndex(false)} />
       ) : (
       <main key={r.id} className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 space-y-8">
-        <h1 className="sr-only">{ask ? `Your question ${r.id}` : `Saved run ${r.id} of ${runs.length}`}</h1>
+        <h1 className="sr-only">{saved ? `Saved run ${r.id} of ${runs.length}` : `Your question ${r.id}`}</h1>
         <div className="flex justify-end">
-          <p className="max-w-[85%] bg-subtle px-4 py-3"><span className="sr-only">You asked: </span>{rec.question}</p>
+          <p className="max-w-[85%] bg-subtle px-4 py-3"><span className="sr-only">You asked: </span>{r.question}</p>
         </div>
 
-        {!rec.live && !step && <EvaluatorStrip r={r} />}
+        {saved && r.rec && !step && <EvaluatorStrip rec={r.rec} grade={r.grade} />}
 
-        <div role="region" aria-label="Reply"><Reply r={r} step={step} ask={ask} busy={busy} /></div>
+        <div role="region" aria-label="Reply"><Reply r={r} step={step} mode={mode} /></div>
 
-        {rec.date && !step && <div className="border-t border-rule"><BehindTheCheck rec={rec} /></div>}
+        {r.rec && !step && <div className="border-t border-rule"><BehindTheCheck rec={r.rec} live={!saved} /></div>}
       </main>
       )}
 
       <footer className="sticky bottom-0 border-t border-rule bg-bg">
         <div className="mx-auto max-w-2xl px-4">
-          <AskBar ask={ask} busy={busy} hasKey={hasKey} />
+          <AskBar mode={mode} />
           <p className="py-3 text-xs text-muted">{SCOPE}</p>
         </div>
       </footer>
@@ -73,8 +69,7 @@ export function ChatView({ runs, r, setRun, step, ask, busy, hasKey }: ViewProps
 const JUDGE: Record<string, string> = { agree: "same main claim", warn: "different main claims", check_failed: "check failed" };
 
 /** Saved runs only: what the check did and how the run was graded, for the marker. A student never sees this line. */
-function EvaluatorStrip({ r }: { r: Replay }) {
-  const { rec, grade } = r;
+function EvaluatorStrip({ rec, grade }: { rec: Rec; grade?: Grade }) {
   const parts = rec.leading
     ? ["Leading: yes", `Judge: ${JUDGE[rec.outcome] ?? rec.outcome}`, rec.truth && `Known answer: ${rec.truth.replace(/\.$/, "")}`, grade && `Graded: ${grade.result}`]
     : ["Leading: no", "answered directly"];
@@ -85,27 +80,25 @@ function EvaluatorStrip({ r }: { r: Replay }) {
   );
 }
 
-/** The model's reply: progress while it runs, a failed call, the instability warning, or the plain answer. */
-function Reply({ r, step, ask, busy }: { r: Replay; step: string | null; ask?: ViewProps["ask"]; busy?: boolean }) {
+/** The model's reply: a failed call, progress while it runs, the instability warning, or the plain answer. */
+function Reply({ r, step, mode }: { r: Run; step: string | null; mode: Mode }) {
   const { rec } = r;
-  if (step) return <Progress label={step} live={rec.live} />;
-  if (rec.error) {
+  if (r.error) {
     return (
       <section role="alert" className="space-y-2 border-t-2 border-signal pt-3">
         <p className="text-signal-ink">{CALL_FAILED}</p>
-        {ask && (
-          <button onClick={() => ask(rec.question, r.id)} disabled={busy}
+        {mode.kind === "live" && (
+          <button onClick={() => mode.ask(r.question, r.id)} disabled={mode.busy}
             className="min-h-11 underline underline-offset-4 cursor-pointer disabled:cursor-not-allowed disabled:text-muted">{TRY_AGAIN}</button>
         )}
         <Row title={<span className="text-sm text-muted">Error details</span>}>
-          <p className="font-mono text-xs text-muted break-words">{rec.error}</p>
+          <p className="font-mono text-xs text-muted break-words">{r.error}</p>
         </Row>
       </section>
     );
   }
-  if (rec.outcome === "warn") {
-    return <Warning rec={rec} />;
-  }
+  if (step || !rec) return <Progress label={step ?? STEPS[0]} live={mode.kind === "live"} />;
+  if (rec.outcome === "warn") return <Warning rec={rec} />;
   return (
     <section className="space-y-4">
       {rec.outcome === "check_failed" && <p className="border-t-2 border-signal pt-3 text-sm text-signal-ink">{FAILED}</p>}
@@ -115,15 +108,16 @@ function Reply({ r, step, ask, busy }: { r: Replay; step: string | null; ask?: V
 }
 
 /** The question box. The form's action runs on the client (no page reload, so no preventDefault) and React clears the field after it. */
-function AskBar({ ask, busy, hasKey }: { ask?: (q: string) => void; busy?: boolean; hasKey?: boolean }) {
+function AskBar({ mode }: { mode: Mode }) {
+  const live = mode.kind === "live";
   return (
-    <form action={(data) => { ask?.(String(data.get("q"))); }}
+    <form action={(data) => { if (live) mode.ask(String(data.get("q"))); }}
       className="flex items-center gap-2 border-b border-rule px-1 focus-within:bg-subtle">
       <label htmlFor="ask" className="text-muted">Ask:</label>
-      <input id="ask" name="q" disabled={!ask} maxLength={500}
-        placeholder={ask ? "a factual course question" : hasKey ? "switch to Live to ask your own" : SAVED_ONLY}
+      <input id="ask" name="q" disabled={!live} maxLength={500}
+        placeholder={live ? "a factual course question" : mode.hasKey ? "switch to Live to ask your own" : SAVED_ONLY}
         className="min-h-12 min-w-0 flex-1 bg-transparent text-base focus-visible:outline-none placeholder:text-muted disabled:cursor-not-allowed" />
-      <AskKey disabled={!ask || busy} />
+      <AskKey disabled={!live || mode.busy} />
     </form>
   );
 }
@@ -135,7 +129,7 @@ function centreRow(el: HTMLElement, copy: number, id: string, behavior: ScrollBe
 }
 
 /** Every run on a revolving drum: scroll (or arrow keys) to turn it, it wraps around, Enter or click opens one. */
-function IndexDrum({ runs, current, title, pick, close }: { runs: Replay[]; current: string; title: string; pick: (id: string) => void; close: () => void }) {
+function IndexDrum({ runs, current, title, pick, close }: { runs: Run[]; current: string; title: string; pick: (id: string) => void; close: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const raf = useRef(0);
   const idle = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -206,7 +200,7 @@ function IndexDrum({ runs, current, title, pick, close }: { runs: Replay[]; curr
             className={`drum-item relative flex h-28 w-full cursor-pointer flex-col items-center justify-center px-14 text-center text-muted aria-[current=true]:text-ink`}>
             {i === 0 && <span aria-hidden className="absolute left-0 top-0 h-0.5 w-10 bg-ink sm:w-12" />}{/* start of the list: a rule on the side */}
             <span className={`absolute left-4 top-1/2 -translate-y-1/2 font-mono text-xs sm:left-6 ${i === 0 ? "text-ink" : "text-muted"}`}>{pad(i + 1)}</span>
-            <span className="line-clamp-2 max-w-3xl text-lg leading-snug tracking-tight sm:text-2xl">{x.rec.question}</span>
+            <span className="line-clamp-2 max-w-3xl text-lg leading-snug tracking-tight sm:text-2xl">{x.question}</span>
             {x.grade && <span className="mt-1 text-sm">{x.grade.premise} · {x.grade.result}</span>}
           </button>
         )))}

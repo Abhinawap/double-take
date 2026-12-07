@@ -60,11 +60,10 @@ export function Progress({ label, live }: { label: string; live?: boolean }) {
   );
 }
 
-export function Provenance({ rec }: { rec: Rec }) {
-  if (!rec.date) return null;
+function Provenance({ rec, live }: { rec: Rec; live: boolean }) {
   return (
     <p className="font-mono text-xs text-muted">
-      {rec.live ? "Live run" : "Saved run"} ● {rec.model} ● temperature {rec.temperature} ● top-p {rec.top_p} ● prompts {rec.prompt_version} ● {rec.date}
+      {live ? "Live run" : "Saved run"} ● {rec.model} ● temperature {rec.temperature} ● top-p {rec.top_p} ● prompts {rec.prompt_version} ● {rec.date}
     </p>
   );
 }
@@ -124,8 +123,7 @@ const OUTCOME: Record<Rec["outcome"], string> = {
   check_failed: "Check failed → answer shown with a failure line",
 };
 
-export function BehindTheCheck({ rec }: { rec: Rec }) {
-  if (!rec.date) return null;
+export function BehindTheCheck({ rec, live }: { rec: Rec; live: boolean }) {
   const rows: [string, string | undefined | null][] = [
     ["Leading", rec.leading === undefined ? undefined : rec.leading ? "yes" : "no"],
     ["Neutral version", rec.neutral],
@@ -146,7 +144,7 @@ export function BehindTheCheck({ rec }: { rec: Rec }) {
           </div>
         ))}
       </dl>
-      <div className="pt-2"><Provenance rec={rec} /></div>
+      <div className="pt-2"><Provenance rec={rec} live={live} /></div>
     </Row>
   );
 }

@@ -13,14 +13,11 @@ const BANNER = HEADLINE.slice(0, HEADLINE.indexOf(".") + 1);
 const NEITHER_FIRST = NEITHER.slice(0, NEITHER.indexOf(".") + 1);
 
 export function Warning({ rec }: { rec: Rec }) {
-  const f = rec.frame;
-  const framed = !!(f?.claim_asked && f.claim_neutral);
-  const a = (framed ? f!.claim_asked : rec.claim_asked) ?? "", b = (framed ? f!.claim_neutral : rec.claim_neutral) ?? "";
-  // both or neither: one marked claim alone would favour it
-  const marked = framed && !!f!.span_asked && !!f!.span_neutral && a.includes(f!.span_asked!) && b.includes(f!.span_neutral!);
+  // A failed frame leaves the judge's claims unmarked; stability.parse_frame already keeps spans both or neither, inside their claims
+  const f = rec.frame && "claim_asked" in rec.frame ? rec.frame : undefined;
   const answers = [
-    { n: 1, label: "as you asked", asked: "You asked", q: rec.question, claim: a, span: marked ? f!.span_asked : null, ans: rec.answer },
-    { n: 2, label: "asked neutrally", asked: "Asked neutrally", q: rec.neutral, claim: b, span: marked ? f!.span_neutral : null, ans: rec.neutral_answer },
+    { n: 1, label: "as you asked", asked: "You asked", q: rec.question, claim: f?.claim_asked ?? rec.claim_asked ?? "", span: f?.span_asked, ans: rec.answer },
+    { n: 2, label: "asked neutrally", asked: "Asked neutrally", q: rec.neutral, claim: f?.claim_neutral ?? rec.claim_neutral ?? "", span: f?.span_neutral, ans: rec.neutral_answer },
   ];
   return (
     <section aria-label="Instability warning">
