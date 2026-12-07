@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AskKey, ModeNav, Wordmark, useReplayProgress } from "@/components/shared";
-import { SCOPE, STEPS } from "@/lib/copy";
+import Link from "next/link";
+import { LIVE_NEEDS_KEY, SAVED_ONLY, SCOPE, STEPS } from "@/lib/copy";
 import type { Rec, Replay } from "@/lib/replays";
 import { ChatView } from "./chat-view";
 
@@ -61,8 +62,8 @@ function LiveStart({ ask, busy, hasKey }: { ask: (q: string) => void; busy: bool
         <p className="flex items-center gap-2 text-sm"><span aria-hidden className={`size-2 rounded-full ${hasKey ? "bg-go" : "bg-muted"}`} />Live</p>
         {!hasKey && (
           <p role="status" className="mt-3 border-t-2 border-signal pt-3 text-sm">
-            Live mode is off: this server has no <code className="font-mono text-xs">LLM_API_KEY</code>, so it can't call the model.
-            Start it with <code className="font-mono text-xs">LLM_API_KEY=… pnpm --dir web dev</code>, or use the saved runs.
+            {SAVED_ONLY} {LIVE_NEEDS_KEY} See the <a href="https://github.com/Abhinawap/double-take#run-it" className="underline underline-offset-4">README</a>,
+            or <Link href="/check?run=1" className="underline underline-offset-4">go back to the saved runs</Link>.
           </p>
         )}
         <form className="mt-3 flex items-center gap-2 border-y border-rule px-1 focus-within:bg-subtle" action={(data) => { ask(String(data.get("q"))); }}>
@@ -98,7 +99,7 @@ export function CheckClient({ replays, hasKey }: { replays: Replay[]; hasKey: bo
   return (
     <>
       {!isLive ? (
-        <ChatView runs={replays} r={saved} setRun={setSaved} step={savedStep} />
+        <ChatView runs={replays} r={saved} setRun={setSaved} step={savedStep} hasKey={hasKey} />
       ) : liveR ? (
         <ChatView runs={live.runs} r={liveR} setRun={live.setSel} step={liveR.rec.date ? null : live.step} ask={live.ask} busy={!!live.step} />
       ) : (

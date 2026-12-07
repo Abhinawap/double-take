@@ -12,3 +12,5 @@ export const CHECK_LINE = "Compare the two claims with your lecture slides or no
 export const WHICH_MATCHED = "Which one matched your notes?";
 export const NOTED = "Thanks, noted";
 export const CALL_FAILED = "The model call failed, so nothing is shown.";
+export const SAVED_ONLY = "This site shows saved runs only.";
+export const LIVE_NEEDS_KEY = "Live mode needs a model key, so it runs locally.";

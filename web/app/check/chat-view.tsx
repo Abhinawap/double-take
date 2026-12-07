@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // The chat thread (variant B, chosen 2026-11-30), styled after Das Programm: hairline rows, + / − to open,
 // and an Index of all runs (after their archive's Index mode) that revolves like a drum as you scroll.
 import { BehindTheCheck, AskKey, Md, ModeNav, Progress, Row, Wordmark } from "@/components/shared";
-import { CALL_FAILED, FAILED, SCOPE, TRY_AGAIN } from "@/lib/copy";
+import { CALL_FAILED, FAILED, SAVED_ONLY, SCOPE, TRY_AGAIN } from "@/lib/copy";
 import type { Replay } from "@/lib/replays";
 import { copyCount, wrapShift } from "@/lib/drum";
 import { useSearchParams } from "next/navigation";
@@ -18,9 +18,10 @@ export type ViewProps = {
   step: string | null;
   ask?: (q: string, retryId?: string) => void; // present in live mode
   busy?: boolean;
+  hasKey?: boolean; // saved mode: whether Live can run on this server
 };
 
-export function ChatView({ runs, r, setRun, step, ask, busy }: ViewProps) {
+export function ChatView({ runs, r, setRun, step, ask, busy, hasKey }: ViewProps) {
   const { rec } = r;
   const [index, setIndex] = useState(false);
   // When the Index closes (pick, Esc or the button), focus returns to the Index button instead of falling to <body>
@@ -62,7 +63,7 @@ export function ChatView({ runs, r, setRun, step, ask, busy }: ViewProps) {
 
       <footer className="sticky bottom-0 border-t border-rule bg-bg">
         <div className="mx-auto max-w-2xl px-4">
-          <AskBar ask={ask} busy={busy} />
+          <AskBar ask={ask} busy={busy} hasKey={hasKey} />
           <p className="py-3 text-xs text-muted">{SCOPE}</p>
         </div>
       </footer>
@@ -105,13 +106,13 @@ function Reply({ r, step, ask, busy }: { r: Replay; step: string | null; ask?: V
 }
 
 /** The question box. The form's action runs on the client (no page reload, so no preventDefault) and React clears the field after it. */
-function AskBar({ ask, busy }: { ask?: (q: string) => void; busy?: boolean }) {
+function AskBar({ ask, busy, hasKey }: { ask?: (q: string) => void; busy?: boolean; hasKey?: boolean }) {
   return (
     <form action={(data) => { ask?.(String(data.get("q"))); }}
       className="flex items-center gap-2 border-b border-rule px-1 focus-within:bg-subtle">
       <label htmlFor="ask" className="text-muted">Ask:</label>
       <input id="ask" name="q" disabled={!ask} maxLength={500}
-        placeholder={ask ? "a factual course question" : "switch to Live to ask your own"}
+        placeholder={ask ? "a factual course question" : hasKey ? "switch to Live to ask your own" : SAVED_ONLY}
         className="min-h-12 min-w-0 flex-1 bg-transparent text-base focus-visible:outline-none placeholder:text-muted disabled:cursor-not-allowed" />
       <AskKey disabled={!ask || busy} />
     </form>
