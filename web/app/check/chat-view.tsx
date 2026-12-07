@@ -44,10 +44,10 @@ export function ChatView({ runs, r, setRun, step, ask, busy }: ViewProps) {
       <main key={r.id} className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 space-y-8">
         <h1 className="sr-only">{ask ? `Your question ${r.id}` : `Saved run ${r.id} of ${runs.length}`}</h1>
         <div className="flex justify-end">
-          <p className="max-w-[85%] bg-subtle px-4 py-3">{rec.question}</p>
+          <p className="max-w-[85%] bg-subtle px-4 py-3"><span className="sr-only">You asked: </span>{rec.question}</p>
         </div>
 
-        <Reply r={r} step={step} ask={ask} busy={busy} />
+        <div role="region" aria-label="Reply"><Reply r={r} step={step} ask={ask} busy={busy} /></div>
 
         {rec.date && !step && <div className="border-t border-rule"><BehindTheCheck rec={rec} /></div>}
       </main>
