@@ -6,7 +6,7 @@
 :root {
   --bg: #f2f2ec;
   --ink: #1a1a1a;
-  --muted: #6c6d68;
+  --muted: #5f605b; /* 5.1:1 on --subtle, the focused input row; WCAG AA */
   --rule: #1a1a1a;
   --soft: #cfcfc7;
   --subtle: #e6e6df;
