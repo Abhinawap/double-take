@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 // The chat thread (variant B, chosen 2026-11-30), styled after Das Programm: hairline rows, + / − to open,
 // and an Index of all runs (after their archive's Index mode) that revolves like a drum as you scroll.
-import { BehindTheCheck, AskKey, Md, ModeNav, Progress, Wordmark } from "@/components/shared";
+import { BehindTheCheck, AskKey, Md, ModeNav, Progress, Row, Wordmark } from "@/components/shared";
 import { FAILED, SCOPE } from "@/lib/copy";
 import type { Replay } from "@/lib/replays";
 import { copyCount, wrapShift } from "@/lib/drum";
@@ -16,7 +16,7 @@ export type ViewProps = {
   r: Replay;
   setRun: (id: string) => void;
   step: string | null;
-  ask?: (q: string) => void; // present in live mode
+  ask?: (q: string, retryId?: string) => void; // present in live mode
   busy?: boolean;
 };
 
@@ -46,9 +46,9 @@ export function ChatView({ runs, r, setRun, step, ask, busy }: ViewProps) {
           <p className="max-w-[85%] bg-subtle px-4 py-3">{rec.question}</p>
         </div>
 
-        <Reply r={r} step={step} />
+        <Reply r={r} step={step} ask={ask} busy={busy} />
 
-        <div className="border-t border-rule"><BehindTheCheck rec={rec} /></div>
+        {rec.date && !step && <div className="border-t border-rule"><BehindTheCheck rec={rec} /></div>}
       </main>
       )}
 
@@ -62,8 +62,8 @@ export function ChatView({ runs, r, setRun, step, ask, busy }: ViewProps) {
   );
 }
 
-/** The model's reply: progress while it runs, the instability warning, or the plain answer. */
-function Reply({ r, step }: { r: Replay; step: string | null }) {
+/** The model's reply: progress while it runs, a failed call, the instability warning, or the plain answer. */
+function Reply({ r, step, ask, busy }: { r: Replay; step: string | null; ask?: ViewProps["ask"]; busy?: boolean }) {
   const { rec } = r;
   const Other = ({ B: WarningB, C: WarningC } as Record<string, typeof WarningB>)[useSearchParams().get("variant") ?? "A"]; // PROTOTYPE
   const branches = [
@@ -71,6 +71,20 @@ function Reply({ r, step }: { r: Replay; step: string | null }) {
     { label: "Asked neutrally", q: rec.neutral, claim: rec.claim_neutral, ans: rec.neutral_answer },
   ];
   if (step) return <Progress label={step} live={rec.live} />;
+  if (rec.error) {
+    return (
+      <section role="alert" className="space-y-2 border-t-2 border-signal pt-3">
+        <p className="text-signal-ink">The model call failed, so nothing is shown.</p>
+        {ask && (
+          <button onClick={() => ask(rec.question, r.id)} disabled={busy}
+            className="min-h-11 underline underline-offset-4 cursor-pointer disabled:cursor-not-allowed disabled:text-muted">Try again</button>
+        )}
+        <Row title={<span className="text-sm text-muted">Error details</span>}>
+          <p className="font-mono text-xs text-muted break-words">{rec.error}</p>
+        </Row>
+      </section>
+    );
+  }
   if (rec.outcome === "warn") {
     return <>{Other ? <Other branches={branches} /> : <WarningA rec={rec} />}<PrototypeSwitcher variants={WARNINGS} /></>;
   }

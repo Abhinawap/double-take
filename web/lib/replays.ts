@@ -21,6 +21,7 @@ export type Rec = {
   truth?: string | null;
   frame?: Frame; // warnings only: stability.frame()
   live?: boolean; // set client-side for live runs
+  error?: string; // live runs only: the model call failed, so there is no answer
 };
 /** Both claims from one template and the span that differs in each (both or neither), absent on failure. */
 export type Frame = {

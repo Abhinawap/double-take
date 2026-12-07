@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { X } from "lucide-react";
 import { AskKey, ModeNav, Wordmark, useReplayProgress } from "@/components/shared";
 import { SCOPE, STEPS } from "@/lib/copy";
 import type { Rec, Replay } from "@/lib/replays";
@@ -12,16 +11,15 @@ function useLive() {
   const [runs, setRuns] = useState<Replay[]>([]);
   const [sel, setSel] = useState<string>();
   const [step, setStep] = useState<string | null>(null);
-  const [error, setError] = useState<{ q: string; msg: string } | null>(null);
 
-  async function ask(question: string) {
+  /** Asks a question; `retryId` re-asks a failed run in place instead of adding a new one. */
+  async function ask(question: string, retryId?: string) {
     const q = question.trim();
     if (!q || step) return;
-    const id = String(runs.length + 1);
+    const id = retryId ?? String(runs.length + 1);
     const pending: Rec = { question: q, model: "", temperature: 0, top_p: 0, prompt_version: "", date: "", outcome: "answer", answer: "", live: true };
-    setRuns((rs) => [...rs, { id, rec: pending }]);
+    setRuns((rs) => (retryId ? rs.map((x) => (x.id === id ? { id, rec: pending } : x)) : [...rs, { id, rec: pending }]));
     setSel(id);
-    setError(null);
     setStep(STEPS[0]);
     try {
       const res = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
@@ -43,27 +41,14 @@ function useLive() {
       if (!rec) throw new Error("The check ended without a result.");
       setRuns((rs) => rs.map((x) => (x.id === id ? { ...x, rec: rec! } : x)));
     } catch (e) {
-      // API or network failure: say so, show nothing, offer a retry (as app.py does)
-      setRuns((rs) => rs.filter((x) => x.id !== id));
-      setSel(undefined);
-      setError({ q, msg: e instanceof Error ? e.message : String(e) });
+      // API or network failure: keep the question, show no answer, offer a retry (as app.py does)
+      const error = e instanceof Error ? e.message : String(e);
+      setRuns((rs) => rs.map((x) => (x.id === id ? { ...x, rec: { ...x.rec, error } } : x)));
     } finally {
       setStep(null);
     }
   }
-  return { runs, sel, setSel, step, error, setError, ask };
-}
-
-function LiveError({ error, retry, dismiss }: { error: { q: string; msg: string }; retry: () => void; dismiss: () => void }) {
-  return (
-    <div role="alert" className="fixed inset-x-0 top-0 z-40 border-b-2 border-signal bg-bg">
-      <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm">
-        <p className="flex-1">The model call failed, so nothing is shown. <span className="font-mono text-xs text-muted break-words">({error.msg})</span></p>
-        <button onClick={retry} className="min-h-11 underline underline-offset-4 cursor-pointer">Try again</button>
-        <button onClick={dismiss} aria-label="Dismiss" className="grid size-11 place-items-center cursor-pointer hover:bg-subtle"><X className="size-4" /></button>
-      </div>
-    </div>
-  );
+  return { runs, sel, setSel, step, ask };
 }
 
 function LiveStart({ ask, busy, hasKey }: { ask: (q: string) => void; busy: boolean; hasKey: boolean }) {
@@ -119,7 +104,6 @@ export function CheckClient({ replays, hasKey }: { replays: Replay[]; hasKey: bo
       ) : (
         <LiveStart ask={live.ask} busy={!!live.step} hasKey={hasKey} />
       )}
-      {isLive && live.error && <LiveError error={live.error} retry={() => live.ask(live.error!.q)} dismiss={() => live.setError(null)} />}
     </>
   );
 }
