@@ -91,7 +91,7 @@ export function CheckClient({ replays, hasKey }: { replays: Replay[]; hasKey: bo
   const setSaved = (id: string) => {
     const next = new URLSearchParams(params);
     next.set("run", id);
-    router.replace(`${pathname}?${next}`, { scroll: false });
+    router.push(`${pathname}?${next}`, { scroll: false }); // push, so Back returns to the previous run
   };
   const liveR = live.runs.find((x) => x.id === live.sel) ?? live.runs.at(-1);
 
