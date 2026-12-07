@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AskKey, ModeNav, Wordmark, useSavedRunProgress } from "@/components/shared";
+import { Wordmark } from "@/components/shared";
+import { AskKey, ModeNav, useSavedRunProgress } from "./parts";
 import Link from "next/link";
 import { LEADING_HINT, LIVE_NEEDS_KEY, SAVED_ONLY, SCOPE, STEPS } from "@/lib/copy";
 import type { Rec, Run, SavedRun } from "@/lib/runs";

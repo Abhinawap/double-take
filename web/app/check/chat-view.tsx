@@ -2,7 +2,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 // The chat thread (variant B, chosen 2026-11-30), styled after Das Programm: hairline rows, + / − to open,
 // and an Index of all runs (after their archive's Index mode) that revolves like a drum as you scroll.
-import { BehindTheCheck, AskKey, Md, ModeNav, Progress, Row, Wordmark } from "@/components/shared";
+import { Md, Wordmark } from "@/components/shared";
+import { AskKey, BehindTheCheck, ModeNav, Progress, Row } from "./parts";
 import { CALL_FAILED, FAILED, SAVED_ONLY, SCOPE, STEPS, TRY_AGAIN } from "@/lib/copy";
 import type { Grade, Rec, Run } from "@/lib/runs";
 import { copyCount, wrapShift } from "@/lib/drum";
