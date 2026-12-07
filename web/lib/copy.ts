@@ -14,3 +14,4 @@ export const NOTED = "Thanks, noted";
 export const CALL_FAILED = "The model call failed, so nothing is shown.";
 export const SAVED_ONLY = "This site shows saved runs only.";
 export const LIVE_NEEDS_KEY = "Live mode needs a model key, so it runs locally.";
+export const LEADING_HINT = "Leading wording triggers the check.";

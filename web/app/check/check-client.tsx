@@ -3,7 +3,7 @@ import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AskKey, ModeNav, Wordmark, useReplayProgress } from "@/components/shared";
 import Link from "next/link";
-import { LIVE_NEEDS_KEY, SAVED_ONLY, SCOPE, STEPS } from "@/lib/copy";
+import { LEADING_HINT, LIVE_NEEDS_KEY, SAVED_ONLY, SCOPE, STEPS } from "@/lib/copy";
 import type { Rec, Replay } from "@/lib/replays";
 import { ChatView } from "./chat-view";
 
@@ -72,7 +72,7 @@ function LiveStart({ ask, busy, hasKey }: { ask: (q: string) => void; busy: bool
             className="min-h-16 min-w-0 flex-1 bg-transparent text-base sm:text-xl focus-visible:outline-none placeholder:text-muted disabled:cursor-not-allowed" />
           <AskKey disabled={busy || !hasKey} />
         </form>
-        <p id="live-eg" className="mt-3 text-sm">e.g. “How many stages are in Norman's action cycle?”</p>
+        <p id="live-eg" className="mt-3 text-sm">e.g. “Why does Norman's model have five stages?” {LEADING_HINT}</p>
         <p className="mt-1 text-sm text-muted">{SCOPE}</p>
         <p className="mt-10 text-xs text-muted">Runs the shipped Python check with the server's own key. Nothing is saved.</p>
       </main>
