@@ -22,7 +22,7 @@ export function BehindTheCheck({ rec, live }: { rec: Rec; live: boolean }) {
     ["Check failure", rec.failure],
   ];
   return (
-    <Row title={<>Behind the check <span className="text-muted">(not shown to a student)</span></>}>
+    <Row title={<>Behind the check <span className="text-muted">(not shown to a user)</span></>}>
       <dl className="divide-y divide-soft text-sm">
         {rows.filter(([, v]) => v).map(([k, v]) => (
           <div key={k} className="grid gap-1 py-2 sm:grid-cols-[11rem_1fr]">
@@ -43,7 +43,7 @@ export function EvaluatorStrip({ rec, grade }: { rec: Rec; grade?: Grade }) {
     : ["Leading: no", "answered directly"];
   return (
     <p className="border-b border-soft pb-3 text-sm text-muted">
-      {parts.filter(Boolean).join(" · ")} <span className="whitespace-nowrap">(not shown to a student)</span>
+      {parts.filter(Boolean).join(" · ")} <span className="whitespace-nowrap">(not shown to a user)</span>
     </p>
   );
 }
